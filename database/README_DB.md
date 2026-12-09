@@ -24,5 +24,3 @@ CREATE DATABASE dataintsoft_km
 ```bash
 python manage.py migrate
 ```
-
-Актуальная SQL-схема (`schema.sql`) и тестовые данные (`seed_data.json`) будут размещаться в этой директории по мере разработки моделей.
