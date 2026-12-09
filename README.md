@@ -21,6 +21,18 @@ python -m venv venv
 source venv/bin/activate
 
 pip install -r requirements.txt
+```
+
+### Настройка окружения и PostgreSQL
+
+1. Скопируйте шаблон переменных окружения и заполните параметры подключения к БД:
+```bash
+cp .env.example .env
+```
+2. Создайте базу данных `dataintsoft_km` в PostgreSQL (подробнее см. [database/README_DB.md](database/README_DB.md)).
+3. Примените миграции и запустите сервер разработки:
+```bash
+python manage.py migrate
 python manage.py check
 python manage.py runserver
 ```
