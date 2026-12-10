@@ -1,0 +1,959 @@
+[
+{
+  "model": "users.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$FzPoiGltyYKzWWJ9cNvv7z$Q9YeWF9+8wic4BERWXFtemufcWfDBCyGBNVHmKQxmLM=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "admin_neva",
+    "first_name": "Александра",
+    "last_name": "Нева",
+    "email": "neva@dataintsoft.local",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-10T21:43:32.585Z",
+    "role": "admin",
+    "department": "Администрация платформы",
+    "position": "Администратор базы знаний",
+    "phone": "+7 (495) 100-10-01",
+    "avatar": "",
+    "bio": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$kyS7Oftvz7MdtjB9W0Luh0$2CVosVRmWlx1tCj3GAzRqPc7UHjlzkBhoKAy/hdmP8Q=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "expert_volkov",
+    "first_name": "Дмитрий",
+    "last_name": "Волков",
+    "email": "volkov@dataintsoft.local",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-10T21:43:33.344Z",
+    "role": "expert",
+    "department": "Отдел собственной разработки",
+    "position": "Ведущий архитектор БД",
+    "phone": "+7 (495) 100-10-02",
+    "avatar": "",
+    "bio": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$rZ3SvPjOcHhxtBvqVpl7zl$zgsYBsU6I1a3VN0L2sV1gY7c6aRb6SebRRZB9Ot/6wg=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "employee_sokolova",
+    "first_name": "Елена",
+    "last_name": "Соколова",
+    "email": "sokolova@dataintsoft.local",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-10T21:43:34.065Z",
+    "role": "employee",
+    "department": "Отдел внедрения",
+    "position": "Системный аналитик",
+    "phone": "+7 (495) 100-10-03",
+    "avatar": "",
+    "bio": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$Qe7ofAS8kFSPd7GMwcWKT9$SlWTASQcA8HM4vLj7VKAMh5PrqU6loKCBqjLngN8Wpw=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "client_petrov",
+    "first_name": "Алексей",
+    "last_name": "Петров",
+    "email": "petrov@client-bank.local",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-10T21:43:34.858Z",
+    "role": "client",
+    "department": "ПАО «ФинТраст Банк»",
+    "position": "Руководитель ИТ-сопровождения",
+    "phone": "+7 (495) 200-20-10",
+    "avatar": "",
+    "bio": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "knowledge.industry",
+  "pk": 1,
+  "fields": {
+    "name": "Ретейл",
+    "slug": "retail",
+    "description": "Системы учёта товарных остатков, кассовые витрины и аналитика потребительского спроса.",
+    "sort_order": 1,
+    "created_at": "2026-12-10T21:43:35.616Z"
+  }
+},
+{
+  "model": "knowledge.industry",
+  "pk": 2,
+  "fields": {
+    "name": "Банки",
+    "slug": "banking",
+    "description": "Высоконагруженные хранилища транзакций, клиентские профили и витрины отчётности для банков.",
+    "sort_order": 2,
+    "created_at": "2026-12-10T21:43:35.618Z"
+  }
+},
+{
+  "model": "knowledge.industry",
+  "pk": 3,
+  "fields": {
+    "name": "Финансы",
+    "slug": "finance",
+    "description": "Интеграция расчётных платформ, аудит операций и контроль целостности финансовых регистров.",
+    "sort_order": 3,
+    "created_at": "2026-12-10T21:43:35.619Z"
+  }
+},
+{
+  "model": "knowledge.industry",
+  "pk": 4,
+  "fields": {
+    "name": "Медицина",
+    "slug": "medicine",
+    "description": "Медицинские информационные базы, защита персональных данных пациентов и обмен реестрами.",
+    "sort_order": 4,
+    "created_at": "2026-12-10T21:43:35.620Z"
+  }
+},
+{
+  "model": "knowledge.industry",
+  "pk": 5,
+  "fields": {
+    "name": "Кросс-отраслевые решения",
+    "slug": "cross-industry",
+    "description": "Общие методики администрирования PostgreSQL, резервного копирования и контроля качества данных.",
+    "sort_order": 5,
+    "created_at": "2026-12-10T21:43:35.621Z"
+  }
+},
+{
+  "model": "knowledge.category",
+  "pk": 1,
+  "fields": {
+    "name": "СУБД и PostgreSQL",
+    "slug": "dbms-postgresql",
+    "description": "Архитектура, индексирование, репликация и настройка производительности PostgreSQL.",
+    "parent": null,
+    "sort_order": 1,
+    "created_at": "2026-12-10T21:43:35.623Z"
+  }
+},
+{
+  "model": "knowledge.category",
+  "pk": 2,
+  "fields": {
+    "name": "Интеграция данных и ETL",
+    "slug": "data-integration-etl",
+    "description": "Проектирование конвейеров загрузки и трансформации данных между учётными системами.",
+    "parent": null,
+    "sort_order": 2,
+    "created_at": "2026-12-10T21:43:35.624Z"
+  }
+},
+{
+  "model": "knowledge.category",
+  "pk": 3,
+  "fields": {
+    "name": "Хранилища данных (DWH)",
+    "slug": "dwh",
+    "description": "Моделирование витрин данных, партиционирование и регламенты построения отчётности.",
+    "parent": null,
+    "sort_order": 3,
+    "created_at": "2026-12-10T21:43:35.625Z"
+  }
+},
+{
+  "model": "knowledge.category",
+  "pk": 4,
+  "fields": {
+    "name": "Качество и мастер-данные (MDM)",
+    "slug": "mdm-data-quality",
+    "description": "Правила валидации, дедупликация контрагентов и эталонные справочники.",
+    "parent": null,
+    "sort_order": 4,
+    "created_at": "2026-12-10T21:43:35.626Z"
+  }
+},
+{
+  "model": "knowledge.category",
+  "pk": 5,
+  "fields": {
+    "name": "Собственные решения DataIntSoft",
+    "slug": "own-solutions",
+    "description": "Документация и руководства по продуктам отдела собственной разработки.",
+    "parent": null,
+    "sort_order": 5,
+    "created_at": "2026-12-10T21:43:35.627Z"
+  }
+},
+{
+  "model": "knowledge.category",
+  "pk": 6,
+  "fields": {
+    "name": "Партнёрское ПО",
+    "slug": "partner-software",
+    "description": "Инструкции по внедрению и сопровождению программных продуктов партнёров компании.",
+    "parent": null,
+    "sort_order": 6,
+    "created_at": "2026-12-10T21:43:35.628Z"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 1,
+  "fields": {
+    "name": "PostgreSQL",
+    "slug": "postgresql"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 2,
+  "fields": {
+    "name": "SQL",
+    "slug": "sql"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 3,
+  "fields": {
+    "name": "ETL",
+    "slug": "etl"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 4,
+  "fields": {
+    "name": "MDM",
+    "slug": "mdm"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 5,
+  "fields": {
+    "name": "HighLoad",
+    "slug": "highload"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 6,
+  "fields": {
+    "name": "Репликация",
+    "slug": "replication"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 7,
+  "fields": {
+    "name": "152-ФЗ",
+    "slug": "152-fz"
+  }
+},
+{
+  "model": "knowledge.tag",
+  "pk": 8,
+  "fields": {
+    "name": "DWH",
+    "slug": "dwh"
+  }
+},
+{
+  "model": "knowledge.softwareproduct",
+  "pk": 1,
+  "fields": {
+    "name": "DIS DataHub Core",
+    "slug": "dis-datahub-core",
+    "product_type": "own",
+    "vendor": "ООО «Дата Интегрейшн Софтвер»",
+    "version": "2.4",
+    "status": "active",
+    "short_description": "Платформа оркестрации потоков данных и синхронизации справочников между корпоративными БД.",
+    "description": "Собственная разработка ООО «Дата Интегрейшн Софтвер» для пакетного и потокового обмена данными между ERP, CRM и аналитическими хранилищами на базе PostgreSQL.",
+    "created_at": "2026-12-10T21:43:35.640Z",
+    "updated_at": "2026-12-10T21:43:35.640Z",
+    "industries": [
+      1,
+      2,
+      3
+    ]
+  }
+},
+{
+  "model": "knowledge.softwareproduct",
+  "pk": 2,
+  "fields": {
+    "name": "DIS QualityGuard",
+    "slug": "dis-qualityguard",
+    "product_type": "own",
+    "vendor": "ООО «Дата Интегрейшн Софтвер»",
+    "version": "1.8",
+    "status": "active",
+    "short_description": "Модуль автоматического профилирования и проверки качества табличных данных.",
+    "description": "Инструмент контроля полноты, уникальности и ссылочной целостности данных с формированием реестра инцидентов.",
+    "created_at": "2026-12-10T21:43:35.643Z",
+    "updated_at": "2026-12-10T21:43:35.643Z",
+    "industries": [
+      2,
+      3,
+      4
+    ]
+  }
+},
+{
+  "model": "knowledge.softwareproduct",
+  "pk": 3,
+  "fields": {
+    "name": "DIS MedRegistry Bridge",
+    "slug": "dis-medregistry-bridge",
+    "product_type": "own",
+    "vendor": "ООО «Дата Интегрейшн Софтвер»",
+    "version": "1.2",
+    "status": "pilot",
+    "short_description": "Шлюз обмена деперсонализированными медицинскими реестрами и справочниками.",
+    "description": "Специализированное решение для медицинских организаций, обеспечивающее валидацию и передачу данных с учётом требований 152-ФЗ.",
+    "created_at": "2026-12-10T21:43:35.646Z",
+    "updated_at": "2026-12-10T21:43:35.646Z",
+    "industries": [
+      4
+    ]
+  }
+},
+{
+  "model": "knowledge.softwareproduct",
+  "pk": 4,
+  "fields": {
+    "name": "Postgres Pro Enterprise",
+    "slug": "postgres-pro-enterprise",
+    "product_type": "partner",
+    "vendor": "Postgres Professional",
+    "version": "16.2",
+    "status": "active",
+    "short_description": "Корпоративная СУБД для высоконагруженных транзакционных и аналитических систем.",
+    "description": "Партнёрское решение, внедряемое специалистами компании в банках и крупных торговых сетях с настройкой отказоустойчивых кластеров.",
+    "created_at": "2026-12-10T21:43:35.650Z",
+    "updated_at": "2026-12-10T21:43:35.650Z",
+    "industries": [
+      1,
+      2,
+      3
+    ]
+  }
+},
+{
+  "model": "knowledge.softwareproduct",
+  "pk": 5,
+  "fields": {
+    "name": "Arenadata DB",
+    "slug": "arenadata-db",
+    "product_type": "partner",
+    "vendor": "Группа Arenadata",
+    "version": "6.25",
+    "status": "active",
+    "short_description": "Массивно-параллельная СУБД для корпоративных хранилищ данных и аналитики больших объёмов.",
+    "description": "Используется для построения витрин данных в ретейле и финансовом секторе с поддержкой распределённых запросов.",
+    "created_at": "2026-12-10T21:43:35.653Z",
+    "updated_at": "2026-12-10T21:43:35.653Z",
+    "industries": [
+      1,
+      3
+    ]
+  }
+},
+{
+  "model": "knowledge.softwareproduct",
+  "pk": 6,
+  "fields": {
+    "name": "Apache NiFi Enterprise Flow",
+    "slug": "apache-nifi-flow",
+    "product_type": "partner",
+    "vendor": "Apache / Партнёрская сборка",
+    "version": "1.24",
+    "status": "active",
+    "short_description": "Система маршрутизации, преобразования и доставки потоков событий.",
+    "description": "Применяется для сбора телеметрии кассового оборудования, банковских логов и событий интеграционных шин.",
+    "created_at": "2026-12-10T21:43:35.656Z",
+    "updated_at": "2026-12-10T21:43:35.656Z",
+    "industries": [
+      1,
+      2,
+      5
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 1,
+  "fields": {
+    "title": "Оптимизация индексов PostgreSQL для товарных витрин в ретейле",
+    "slug": "postgresql-index-optimization-retail",
+    "summary": "Практические приёмы ускорения поиска по остаткам и истории чеков с помощью составных и частичных индексов.",
+    "content": "В высоконагруженных системах розничной торговли таблицы остатков и чеков содержат десятки миллионов строк.\n\n1. Используйте составные B-Tree индексы с учётом порядка селективности колонок (store_id, sku_id, updated_at).\n2. Для активных позиций применяйте частичные индексы WHERE is_active = true, что уменьшает размер индекса и ускоряет обновление.\n3. Регулярно анализируйте планы запросов через EXPLAIN (ANALYZE, BUFFERS) и следите за статистикой autovacuum.",
+    "category": 1,
+    "industry": 1,
+    "product": 4,
+    "author": 2,
+    "status": "published",
+    "access_level": "public",
+    "version_number": 1,
+    "views_count": 148,
+    "is_featured": true,
+    "created_at": "2026-12-10T21:43:35.659Z",
+    "updated_at": "2026-12-10T21:43:35.659Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      5,
+      1,
+      2
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 2,
+  "fields": {
+    "title": "Архитектура конвейеров загрузки данных в DIS DataHub Core",
+    "slug": "dis-datahub-core-etl-architecture",
+    "summary": "Описание этапов извлечения, валидации и инкрементальной загрузки данных в хранилище.",
+    "content": "Платформа DIS DataHub Core разделяет поток обработки на три независимых слоя: Staging, Core и Data Marts.\n\nНа уровне Staging данные фиксируются в исходном виде с техническими метками времени. Далее применяются правила проверки типов и дедупликации, после чего записи попадают в нормализованное ядро хранилища.",
+    "category": 5,
+    "industry": 2,
+    "product": 1,
+    "author": 2,
+    "status": "published",
+    "access_level": "public",
+    "version_number": 1,
+    "views_count": 112,
+    "is_featured": true,
+    "created_at": "2026-12-10T21:43:35.662Z",
+    "updated_at": "2026-12-10T21:43:35.662Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      8,
+      3,
+      1
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 3,
+  "fields": {
+    "title": "Дедупликация клиентских записей в банковском MDM-контуре",
+    "slug": "mdm-bank-client-deduplication",
+    "summary": "Методика сопоставления профилей физических лиц и формирования золотой записи клиента.",
+    "content": "При объединении нескольких банковских систем возникает проблема дублирования карточек клиентов.\n\nРегламент предусматривает нормализацию ФИО, телефонов и документов, расчёт весовых коэффициентов совпадения и автоматическое слияние при превышении порога 0.92. Пограничные случаи передаются на проверку оператору.",
+    "category": 4,
+    "industry": 2,
+    "product": 2,
+    "author": 2,
+    "status": "published",
+    "access_level": "client",
+    "version_number": 1,
+    "views_count": 89,
+    "is_featured": false,
+    "created_at": "2026-12-10T21:43:35.668Z",
+    "updated_at": "2026-12-10T21:43:35.668Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      4,
+      2
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 4,
+  "fields": {
+    "title": "Партиционирование финансовых транзакций по периодам в DWH",
+    "slug": "dwh-partitioning-finance-transactions",
+    "summary": "Схема декларативного разбиения таблиц по месяцам для ускорения квартальной отчётности.",
+    "content": "Для таблиц финансовых проводок целесообразно применять декларативное партиционирование RANGE по дате операции.\n\nЭто позволяет отключать устаревшие секции без блокировки рабочих таблиц и сокращает время выполнения агрегатных запросов за отчётный период за счёт partition pruning.",
+    "category": 3,
+    "industry": 3,
+    "product": 5,
+    "author": 1,
+    "status": "published",
+    "access_level": "public",
+    "version_number": 1,
+    "views_count": 96,
+    "is_featured": true,
+    "created_at": "2026-12-10T21:43:35.671Z",
+    "updated_at": "2026-12-10T21:43:35.671Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      8,
+      5,
+      1
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 5,
+  "fields": {
+    "title": "Маскирование медицинских данных согласно требованиям 152-ФЗ",
+    "slug": "medicine-152fz-personal-data-masking",
+    "summary": "Рекомендации по обезличиванию персональных данных пациентов при передаче в тестовые и аналитические среды.",
+    "content": "Перед выгрузкой медицинских реестров в среду разработки или аналитическую витрину все персональные идентификаторы должны проходить детерминированное маскирование.\n\nDIS MedRegistry Bridge заменяет ФИО, номер полиса и контактные данные на псевдонимы с сохранением ссылочной целостности между таблицами приёмов и назначений.",
+    "category": 5,
+    "industry": 4,
+    "product": 3,
+    "author": 2,
+    "status": "published",
+    "access_level": "public",
+    "version_number": 1,
+    "views_count": 74,
+    "is_featured": false,
+    "created_at": "2026-12-10T21:43:35.674Z",
+    "updated_at": "2026-12-10T21:43:35.674Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      7,
+      4
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 6,
+  "fields": {
+    "title": "Настройка потоковой репликации и переключения узлов PostgreSQL",
+    "slug": "streaming-replication-failover-guide",
+    "summary": "Пошаговая инструкция по конфигурации синхронной и асинхронной репликации для критичных сервисов.",
+    "content": "Для обеспечения непрерывности банковских и финансовых сервисов применяется кластер из ведущего узла и двух реплик.\n\nВ статье описаны параметры wal_level, max_wal_senders, настройка слотов репликации и проверка отставания реплик через представление pg_stat_replication.",
+    "category": 1,
+    "industry": 5,
+    "product": 4,
+    "author": 2,
+    "status": "published",
+    "access_level": "public",
+    "version_number": 1,
+    "views_count": 131,
+    "is_featured": false,
+    "created_at": "2026-12-10T21:43:35.677Z",
+    "updated_at": "2026-12-10T21:43:35.677Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      5,
+      1,
+      6
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 7,
+  "fields": {
+    "title": "Внутренний регламент эскалации инцидентов качества данных",
+    "slug": "internal-incident-escalation-checklist",
+    "summary": "Служебная инструкция для сотрудников отдела внедрения при сбоях ночных ETL-загрузок.",
+    "content": "При получении оповещения от DIS QualityGuard дежурный аналитик проверяет журнал этапов загрузки, фиксирует проблемный источник и при необходимости запускает повторную обработку батча после согласования с заказчиком.",
+    "category": 2,
+    "industry": 5,
+    "product": 2,
+    "author": 3,
+    "status": "published",
+    "access_level": "internal",
+    "version_number": 1,
+    "views_count": 42,
+    "is_featured": false,
+    "created_at": "2026-12-10T21:43:35.679Z",
+    "updated_at": "2026-12-10T21:43:35.679Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      3,
+      4
+    ]
+  }
+},
+{
+  "model": "knowledge.article",
+  "pk": 8,
+  "fields": {
+    "title": "Сбор данных с кассовых узлов ретейла через Apache NiFi",
+    "slug": "apache-nifi-retail-pos-collector",
+    "summary": "Шаблон настройки процессоров приёма и буферизации событий продаж в распределённой сети магазинов.",
+    "content": "В распределённой сети магазинов возможны кратковременные обрывы связи. Конвейер Apache NiFi накапливает очереди сообщений и гарантирует доставку без дублирования в центральную базу данных после восстановления канала.",
+    "category": 6,
+    "industry": 1,
+    "product": 6,
+    "author": 2,
+    "status": "published",
+    "access_level": "client",
+    "version_number": 1,
+    "views_count": 67,
+    "is_featured": false,
+    "created_at": "2026-12-10T21:43:35.685Z",
+    "updated_at": "2026-12-10T21:43:35.685Z",
+    "published_at": "2026-12-10T21:43:35.657Z",
+    "tags": [
+      3,
+      5
+    ]
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 1,
+  "fields": {
+    "article": 1,
+    "version_number": 1,
+    "title": "Оптимизация индексов PostgreSQL для товарных витрин в ретейле",
+    "content": "В высоконагруженных системах розничной торговли таблицы остатков и чеков содержат десятки миллионов строк.\n\n1. Используйте составные B-Tree индексы с учётом порядка селективности колонок (store_id, sku_id, updated_at).\n2. Для активных позиций применяйте частичные индексы WHERE is_active = true, что уменьшает размер индекса и ускоряет обновление.\n3. Регулярно анализируйте планы запросов через EXPLAIN (ANALYZE, BUFFERS) и следите за статистикой autovacuum.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 2,
+    "created_at": "2026-12-10T21:43:35.661Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 2,
+  "fields": {
+    "article": 2,
+    "version_number": 1,
+    "title": "Архитектура конвейеров загрузки данных в DIS DataHub Core",
+    "content": "Платформа DIS DataHub Core разделяет поток обработки на три независимых слоя: Staging, Core и Data Marts.\n\nНа уровне Staging данные фиксируются в исходном виде с техническими метками времени. Далее применяются правила проверки типов и дедупликации, после чего записи попадают в нормализованное ядро хранилища.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 2,
+    "created_at": "2026-12-10T21:43:35.666Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 3,
+  "fields": {
+    "article": 3,
+    "version_number": 1,
+    "title": "Дедупликация клиентских записей в банковском MDM-контуре",
+    "content": "При объединении нескольких банковских систем возникает проблема дублирования карточек клиентов.\n\nРегламент предусматривает нормализацию ФИО, телефонов и документов, расчёт весовых коэффициентов совпадения и автоматическое слияние при превышении порога 0.92. Пограничные случаи передаются на проверку оператору.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 2,
+    "created_at": "2026-12-10T21:43:35.670Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 4,
+  "fields": {
+    "article": 4,
+    "version_number": 1,
+    "title": "Партиционирование финансовых транзакций по периодам в DWH",
+    "content": "Для таблиц финансовых проводок целесообразно применять декларативное партиционирование RANGE по дате операции.\n\nЭто позволяет отключать устаревшие секции без блокировки рабочих таблиц и сокращает время выполнения агрегатных запросов за отчётный период за счёт partition pruning.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 1,
+    "created_at": "2026-12-10T21:43:35.673Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 5,
+  "fields": {
+    "article": 5,
+    "version_number": 1,
+    "title": "Маскирование медицинских данных согласно требованиям 152-ФЗ",
+    "content": "Перед выгрузкой медицинских реестров в среду разработки или аналитическую витрину все персональные идентификаторы должны проходить детерминированное маскирование.\n\nDIS MedRegistry Bridge заменяет ФИО, номер полиса и контактные данные на псевдонимы с сохранением ссылочной целостности между таблицами приёмов и назначений.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 2,
+    "created_at": "2026-12-10T21:43:35.676Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 6,
+  "fields": {
+    "article": 6,
+    "version_number": 1,
+    "title": "Настройка потоковой репликации и переключения узлов PostgreSQL",
+    "content": "Для обеспечения непрерывности банковских и финансовых сервисов применяется кластер из ведущего узла и двух реплик.\n\nВ статье описаны параметры wal_level, max_wal_senders, настройка слотов репликации и проверка отставания реплик через представление pg_stat_replication.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 2,
+    "created_at": "2026-12-10T21:43:35.678Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 7,
+  "fields": {
+    "article": 7,
+    "version_number": 1,
+    "title": "Внутренний регламент эскалации инцидентов качества данных",
+    "content": "При получении оповещения от DIS QualityGuard дежурный аналитик проверяет журнал этапов загрузки, фиксирует проблемный источник и при необходимости запускает повторную обработку батча после согласования с заказчиком.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 3,
+    "created_at": "2026-12-10T21:43:35.683Z"
+  }
+},
+{
+  "model": "knowledge.articleversion",
+  "pk": 8,
+  "fields": {
+    "article": 8,
+    "version_number": 1,
+    "title": "Сбор данных с кассовых узлов ретейла через Apache NiFi",
+    "content": "В распределённой сети магазинов возможны кратковременные обрывы связи. Конвейер Apache NiFi накапливает очереди сообщений и гарантирует доставку без дублирования в центральную базу данных после восстановления канала.",
+    "change_note": "Первоначальная публикация материала",
+    "edited_by": 2,
+    "created_at": "2026-12-10T21:43:35.686Z"
+  }
+},
+{
+  "model": "knowledge.comment",
+  "pk": 1,
+  "fields": {
+    "article": 1,
+    "author": 3,
+    "text": "Проверили частичные индексы на проекте торговой сети — время отклика сократилось в 3 раза.",
+    "is_approved": true,
+    "created_at": "2026-12-10T21:43:35.703Z"
+  }
+},
+{
+  "model": "knowledge.bookmark",
+  "pk": 1,
+  "fields": {
+    "user": 4,
+    "article": 2,
+    "created_at": "2026-12-10T21:43:35.704Z"
+  }
+},
+{
+  "model": "knowledge.bookmark",
+  "pk": 2,
+  "fields": {
+    "user": 3,
+    "article": 1,
+    "created_at": "2026-12-10T21:43:35.705Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 1,
+  "fields": {
+    "term": "Система управления базами данных",
+    "slug": "subd",
+    "abbreviation": "СУБД",
+    "definition": "Программный комплекс для создания, хранения, обновления и поиска структурированных данных.",
+    "category": 1,
+    "created_at": "2026-12-10T21:43:35.688Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 2,
+  "fields": {
+    "term": "Извлечение, преобразование и загрузка",
+    "slug": "etl",
+    "abbreviation": "ETL",
+    "definition": "Процесс переноса данных из источников в хранилище с предварительной очисткой и приведением к единой схеме.",
+    "category": 2,
+    "created_at": "2026-12-10T21:43:35.689Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 3,
+  "fields": {
+    "term": "Корпоративное хранилище данных",
+    "slug": "dwh",
+    "abbreviation": "DWH",
+    "definition": "Предметно-ориентированная и интегрированная база данных, предназначенная для аналитики и управленческой отчётности.",
+    "category": 3,
+    "created_at": "2026-12-10T21:43:35.690Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 4,
+  "fields": {
+    "term": "Управление мастер-данными",
+    "slug": "mdm",
+    "abbreviation": "MDM",
+    "definition": "Набор процессов и инструментов для поддержания единых эталонных справочников клиентов, товаров и контрагентов.",
+    "category": 4,
+    "created_at": "2026-12-10T21:43:35.690Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 5,
+  "fields": {
+    "term": "Оперативная обработка транзакций",
+    "slug": "oltp",
+    "abbreviation": "OLTP",
+    "definition": "Режим работы баз данных с большим числом коротких транзакций в реальном времени.",
+    "category": 1,
+    "created_at": "2026-12-10T21:43:35.691Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 6,
+  "fields": {
+    "term": "Аналитическая обработка данных",
+    "slug": "olap",
+    "abbreviation": "OLAP",
+    "definition": "Технология быстрого выполнения сложных агрегатных и многомерных запросов по историческим данным.",
+    "category": 3,
+    "created_at": "2026-12-10T21:43:35.692Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 7,
+  "fields": {
+    "term": "Репликация базы данных",
+    "slug": "replication",
+    "abbreviation": "",
+    "definition": "Механизм непрерывного копирования изменений с основного сервера БД на резервные узлы для отказоустойчивости.",
+    "category": 1,
+    "created_at": "2026-12-10T21:43:35.693Z"
+  }
+},
+{
+  "model": "knowledge.glossaryterm",
+  "pk": 8,
+  "fields": {
+    "term": "Партиционирование таблиц",
+    "slug": "partitioning",
+    "abbreviation": "",
+    "definition": "Разделение крупной логической таблицы на физические секции по диапазону дат или ключу для ускорения запросов.",
+    "category": 1,
+    "created_at": "2026-12-10T21:43:35.694Z"
+  }
+},
+{
+  "model": "knowledge.faqitem",
+  "pk": 1,
+  "fields": {
+    "question": "Как получить доступ к закрытым материалам для корпоративных клиентов?",
+    "answer": "Пройдите регистрацию и обратитесь через форму обратной связи с указанием названия организации — администратор подтвердит роль корпоративного клиента.",
+    "topic": "Доступ и роли",
+    "sort_order": 1,
+    "is_published": true,
+    "created_at": "2026-12-10T21:43:35.695Z"
+  }
+},
+{
+  "model": "knowledge.faqitem",
+  "pk": 2,
+  "fields": {
+    "question": "Какие форматы файлов можно загружать в базу знаний?",
+    "answer": "Поддерживаются документы PDF, DOCX, XLSX, TXT, CSV, SQL, изображения PNG/JPG и архивы ZIP размером до 10 МБ.",
+    "topic": "Работа с файлами",
+    "sort_order": 2,
+    "is_published": true,
+    "created_at": "2026-12-10T21:43:35.696Z"
+  }
+},
+{
+  "model": "knowledge.faqitem",
+  "pk": 3,
+  "fields": {
+    "question": "Можно ли выгрузить статью или реестр продуктов в Word или Excel?",
+    "answer": "Да, на странице статьи доступна выгрузка паспорта материала в формате .docx, а из табличных списков и админ-панели выполняется экспорт в .xlsx.",
+    "topic": "Экспорт документов",
+    "sort_order": 3,
+    "is_published": true,
+    "created_at": "2026-12-10T21:43:35.698Z"
+  }
+},
+{
+  "model": "knowledge.faqitem",
+  "pk": 4,
+  "fields": {
+    "question": "Чем отличаются собственные решения DataIntSoft от партнёрского ПО?",
+    "answer": "Собственные решения разрабатываются внутренним отделом компании (например, DIS DataHub Core), а партнёрское ПО (Postgres Pro, Arenadata DB) поставляется и адаптируется под инфраструктуру заказчика.",
+    "topic": "Продукты компании",
+    "sort_order": 4,
+    "is_published": true,
+    "created_at": "2026-12-10T21:43:35.699Z"
+  }
+},
+{
+  "model": "knowledge.faqitem",
+  "pk": 5,
+  "fields": {
+    "question": "Как предложить новую статью или доработку регламента?",
+    "answer": "Сотрудники и клиенты могут отправить запрос через личный кабинет или форму обратной связи, а эксперты публикуют материалы напрямую через редактор.",
+    "topic": "Работа со статьями",
+    "sort_order": 5,
+    "is_published": true,
+    "created_at": "2026-12-10T21:43:35.701Z"
+  }
+},
+{
+  "model": "core.feedbackmessage",
+  "pk": 1,
+  "fields": {
+    "user": 4,
+    "sender_name": "Петров Алексей Викторович",
+    "sender_email": "petrov@client-bank.local",
+    "company": "ПАО «ФинТраст Банк»",
+    "topic": "product",
+    "subject": "Запрос документации по настройке DIS QualityGuard",
+    "message": "Просим направить актуальный шаблон правил проверки дублей для банковских счетов.",
+    "attachment": "",
+    "status": "new",
+    "assigned_to": null,
+    "admin_reply": "",
+    "created_at": "2026-12-10T21:43:35.707Z",
+    "updated_at": "2026-12-10T21:43:35.707Z"
+  }
+},
+{
+  "model": "core.notification",
+  "pk": 1,
+  "fields": {
+    "recipient": 4,
+    "sender": 1,
+    "title": "Добро пожаловать в сервис управления знаниями",
+    "message": "Ваша учётная запись активирована с правами корпоративного клиента.",
+    "level": "info",
+    "link": "/knowledge/",
+    "is_read": false,
+    "created_at": "2026-12-10T21:43:35.708Z"
+  }
+},
+{
+  "model": "core.auditlog",
+  "pk": 1,
+  "fields": {
+    "user": 1,
+    "action": "Начальное наполнение БД",
+    "object_type": "System",
+    "object_repr": "seed_data",
+    "details": "Созданы базовые пользователи, справочники и статьи.",
+    "ip_address": null,
+    "created_at": "2026-12-10T21:43:35.710Z"
+  }
+}
+]

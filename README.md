@@ -33,7 +33,22 @@ cp .env.example .env
 3. Примените миграции и запустите сервер разработки:
 ```bash
 python manage.py migrate
+python manage.py seed_data
 python manage.py check
 python manage.py runserver
 ```
+
+Альтернативно начальные данные можно загрузить из фикстуры:
+```bash
+python manage.py loaddata database/seed_data.json
+```
+
+## Тестовые учётные записи
+
+| Логин | Пароль | Роль |
+|---|---|---|
+| `admin_neva` | `AdminPass123!` | Администратор |
+| `expert_volkov` | `ExpertPass123!` | Эксперт / Разработчик |
+| `employee_sokolova` | `StaffPass123!` | Сотрудник |
+| `client_petrov` | `ClientPass123!` | Корпоративный клиент |
 
