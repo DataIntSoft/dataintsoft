@@ -444,6 +444,133 @@ a:hover {
     margin-bottom: 6px;
 }
 
+/* Filters & Catalog */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-top: 12px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 170px;
+}
+
+.filter-grow {
+    flex: 1 1 220px;
+}
+
+.filter-field label {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.article-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.article-views {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.article-card-title {
+    margin: 0 0 8px 0;
+    font-size: 19px;
+    line-height: 1.3;
+}
+
+.article-card-title a {
+    color: var(--primary);
+}
+
+.article-card-summary {
+    margin: 0 0 12px 0;
+    color: #374151;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.tag-chip {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    color: #334155;
+    font-size: 12px;
+}
+
+.tag-chip:hover {
+    background-color: #e2e8f0;
+    text-decoration: none;
+}
+
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.page-link {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    font-size: 14px;
+}
+
+.page-link.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.empty-state {
+    margin: 0;
+    color: var(--text-muted);
+}
+
 .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
