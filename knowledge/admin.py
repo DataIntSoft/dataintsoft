@@ -3,7 +3,10 @@ from django.contrib import admin
 from .models import (
     Article,
     ArticleVersion,
+    Attachment,
+    Bookmark,
     Category,
+    Comment,
     Industry,
     SoftwareProduct,
     Tag,
@@ -66,3 +69,31 @@ class ArticleVersionAdmin(admin.ModelAdmin):
     list_display = ('article', 'version_number', 'edited_by', 'created_at')
     list_filter = ('created_at',)
     search_fields = ('article__title', 'change_note')
+
+
+@admin.register(Attachment)
+class AttachmentAdmin(admin.ModelAdmin):
+    list_display = (
+        'title',
+        'article',
+        'uploaded_by',
+        'file_ext',
+        'file_size',
+        'is_public',
+        'downloads_count',
+    )
+    list_filter = ('is_public', 'file_ext', 'created_at')
+    search_fields = ('title', 'article__title')
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ('article', 'author', 'is_approved', 'created_at')
+    list_filter = ('is_approved', 'created_at')
+    search_fields = ('text', 'article__title', 'author__username')
+
+
+@admin.register(Bookmark)
+class BookmarkAdmin(admin.ModelAdmin):
+    list_display = ('user', 'article', 'created_at')
+    search_fields = ('user__username', 'article__title')

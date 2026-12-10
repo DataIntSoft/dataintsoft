@@ -1,3 +1,5 @@
+import os
+
 from django.conf import settings
 from django.db import models
 
@@ -274,3 +276,120 @@ class ArticleVersion(models.Model):
 
     def __str__(self):
         return f'{self.article.title} (v{self.version_number})'
+
+
+class Attachment(models.Model):
+    """Загруженный пользователем файл или документ базы знаний."""
+
+    article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='attachments',
+        verbose_name='Статья',
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='uploaded_files',
+        verbose_name='Загрузил',
+    )
+    title = models.CharField('Название документа', max_length=200)
+    file = models.FileField('Файл', upload_to='documents/%Y/%m/')
+    file_size = models.PositiveIntegerField('Размер (байт)', default=0)
+    file_ext = models.CharField('Расширение', max_length=20, blank=True)
+    is_public = models.BooleanField(
+        'Доступен всем пользователям',
+        default=True,
+    )
+    downloads_count = models.PositiveIntegerField('Скачиваний', default=0)
+    created_at = models.DateTimeField('Дата загрузки', auto_now_add=True)
+
+    class Meta:
+        db_table = 'knowledge_attachment'
+        verbose_name = 'Вложение'
+        verbose_name_plural = 'Вложения'
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        if self.file:
+            if not self.file_ext:
+                _, ext = os.path.splitext(self.file.name)
+                self.file_ext = ext.lower().lstrip('.')
+            if not self.file_size:
+                try:
+                    self.file_size = self.file.size
+                except (OSError, ValueError):
+                    pass
+        super().save(*args, **kwargs)
+
+    def get_readable_size(self):
+        """Возвращает размер файла в удобном для чтения виде."""
+        size = self.file_size or 0
+        if size < 1024:
+            return f'{size} Б'
+        if size < 1024 * 1024:
+            return f'{size / 1024:.1f} КБ'
+        return f'{size / (1024 * 1024):.1f} МБ'
+
+
+class Comment(models.Model):
+    """Комментарий пользователя к статье базы знаний."""
+
+    article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Статья',
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Автор',
+    )
+    text = models.TextField('Текст комментария')
+    is_approved = models.BooleanField('Одобрен', default=True)
+    created_at = models.DateTimeField('Дата добавления', auto_now_add=True)
+
+    class Meta:
+        db_table = 'knowledge_comment'
+        verbose_name = 'Комментарий'
+        verbose_name_plural = 'Комментарии'
+        ordering = ('created_at',)
+
+    def __str__(self):
+        return f'Комментарий от {self.author} к «{self.article}»'
+
+
+class Bookmark(models.Model):
+    """Закладка (избранная статья пользователя)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='bookmarks',
+        verbose_name='Пользователь',
+    )
+    article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,
+        related_name='bookmarked_by',
+        verbose_name='Статья',
+    )
+    created_at = models.DateTimeField('Дата добавления', auto_now_add=True)
+
+    class Meta:
+        db_table = 'knowledge_bookmark'
+        verbose_name = 'Избранный материал'
+        verbose_name_plural = 'Избранные материалы'
+        unique_together = ('user', 'article')
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return f'{self.user} -> {self.article}'
