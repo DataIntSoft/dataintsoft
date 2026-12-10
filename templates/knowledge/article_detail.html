@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — База знаний DataIntSoft{% endblock %}
+
+{% block content %}
+<article class="card">
+    <div class="article-card-header">
+        <div class="article-badges">
+            <a
+                href="/knowledge/?category={{ article.category.slug }}"
+                class="badge badge-info"
+            >
+                {{ article.category.name }}
+            </a>
+            {% if article.industry %}
+                <a
+                    href="/knowledge/?industry={{ article.industry.slug }}"
+                    class="badge"
+                >
+                    {{ article.industry.name }}
+                </a>
+            {% endif %}
+            {% if article.product %}
+                <span class="badge badge-success">{{ article.product.name }}</span>
+            {% endif %}
+            {% if article.access_level != 'public' %}
+                <span class="badge badge-warning">
+                    {{ article.get_access_level_display }}
+                </span>
+            {% endif %}
+        </div>
+        <span class="article-views">Просмотров: {{ article.views_count }}</span>
+    </div>
+
+    <h1 class="page-title">{{ article.title }}</h1>
+    <p class="hero-subtitle">{{ article.summary }}</p>
+
+    <div class="meta-grid">
+        <div>
+            <strong>Автор:</strong>
+            {{ article.author.get_display_name }}
+            {% if article.author.position %}
+                ({{ article.author.position }})
+            {% endif %}
+        </div>
+        <div>
+            <strong>Версия:</strong>
+            v{{ article.version_number }}
+        </div>
+        <div>
+            <strong>Создано:</strong>
+            {{ article.created_at|date:"d.m.Y H:i" }}
+        </div>
+        <div>
+            <strong>Обновлено:</strong>
+            {{ article.updated_at|date:"d.m.Y H:i" }}
+        </div>
+    </div>
+
+    <div class="article-detail-content">
+        {{ article.content|linebreaks }}
+    </div>
+
+    {% if article.tags.all %}
+        <div class="tag-list">
+            {% for tag in article.tags.all %}
+                <a href="/knowledge/?tag={{ tag.slug }}" class="tag-chip">
+                    #{{ tag.name }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="article-meta">
+        <a href="{% url 'knowledge:article_list' %}" class="btn btn-secondary btn-sm">
+            Вернуться к каталогу
+        </a>
+        {% if user.is_authenticated and user == article.author or user.is_admin_role %}
+            <span class="badge">Статус: {{ article.get_status_display }}</span>
+        {% endif %}
+    </div>
+</article>
+
+<section class="card">
+    <h2 class="section-title">Прикреплённые файлы</h2>
+    {% if article.attachments.all %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Формат</th>
+                        <th>Размер</th>
+                        <th>Скачиваний</th>
+                        <th>Файл</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in article.attachments.all %}
+                        <tr>
+                            <td>{{ item.title }}</td>
+                            <td><span class="badge">{{ item.file_ext|upper }}</span></td>
+                            <td>{{ item.get_readable_size }}</td>
+                            <td>{{ item.downloads_count }}</td>
+                            <td>
+                                <a href="{{ item.file.url }}" class="btn btn-primary btn-sm" download>
+                                    Скачать
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">К этой статье файлы пока не прикреплены.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2 class="section-title">История версий</h2>
+    {% if article.versions.all %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Версия</th>
+                        <th>Дата изменения</th>
+                        <th>Редактор</th>
+                        <th>Комментарий</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ver in article.versions.all %}
+                        <tr>
+                            <td><strong>v{{ ver.version_number }}</strong></td>
+                            <td>{{ ver.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                {% if ver.edited_by %}
+                                    {{ ver.edited_by.get_display_name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ ver.change_note|default:"Обновление материала" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">История изменений отсутствует.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2 class="section-title">Комментарии ({{ comments|length }})</h2>
+    {% if comments %}
+        <div class="comments-list">
+            {% for comment in comments %}
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <strong>{{ comment.author.get_display_name }}</strong>
+                        <span class="badge">{{ comment.author.get_role_display }}</span>
+                        <span class="article-views">
+                            {{ comment.created_at|date:"d.m.Y H:i" }}
+                        </span>
+                    </div>
+                    <p class="comment-body">{{ comment.text|linebreaksbr }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Комментариев пока нет.</p>
+    {% endif %}
+</section>
+
+{% if related_articles %}
+    <section class="card">
+        <h2 class="section-title">Материалы по этой теме</h2>
+        <ul class="list-check">
+            {% for rel in related_articles %}
+                <li>
+                    <a href="{% url 'knowledge:article_detail' rel.slug %}">
+                        {{ rel.title }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% endblock %}

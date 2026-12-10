@@ -97,7 +97,9 @@
                 </div>
 
                 <h2 class="article-card-title">
-                    <a href="/knowledge/{{ article.slug }}/">{{ article.title }}</a>
+                    <a href="{% url 'knowledge:article_detail' article.slug %}">
+                        {{ article.title }}
+                    </a>
                 </h2>
                 <p class="article-card-summary">{{ article.summary }}</p>
 
@@ -118,7 +120,10 @@
                     <span>Автор: {{ article.author.get_display_name }}</span>
                     <span>Версия: {{ article.version_number }}</span>
                     <span>Обновлено: {{ article.updated_at|date:"d.m.Y" }}</span>
-                    <a href="/knowledge/{{ article.slug }}/" class="btn btn-primary btn-sm">
+                    <a
+                        href="{% url 'knowledge:article_detail' article.slug %}"
+                        class="btn btn-primary btn-sm"
+                    >
                         Читать далее
                     </a>
                 </div>
