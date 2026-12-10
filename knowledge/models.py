@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -123,3 +124,153 @@ class SoftwareProduct(models.Model):
 
     def __str__(self):
         return f'{self.name} (v{self.version})'
+
+
+class Article(models.Model):
+    """Статья базы знаний."""
+
+    STATUS_DRAFT = 'draft'
+    STATUS_REVIEW = 'review'
+    STATUS_PUBLISHED = 'published'
+    STATUS_ARCHIVED = 'archived'
+    STATUS_CHOICES = (
+        (STATUS_DRAFT, 'Черновик'),
+        (STATUS_REVIEW, 'На проверке'),
+        (STATUS_PUBLISHED, 'Опубликовано'),
+        (STATUS_ARCHIVED, 'В архиве'),
+    )
+
+    ACCESS_PUBLIC = 'public'
+    ACCESS_CLIENT = 'client'
+    ACCESS_INTERNAL = 'internal'
+    ACCESS_CHOICES = (
+        (ACCESS_PUBLIC, 'Публичный'),
+        (ACCESS_CLIENT, 'Для клиентов и сотрудников'),
+        (ACCESS_INTERNAL, 'Внутренний'),
+    )
+
+    title = models.CharField('Заголовок', max_length=220)
+    slug = models.SlugField('URL-код', max_length=220, unique=True)
+    summary = models.CharField('Краткое описание', max_length=350)
+    content = models.TextField('Текст статьи')
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name='articles',
+        verbose_name='Категория',
+    )
+    industry = models.ForeignKey(
+        Industry,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='articles',
+        verbose_name='Отрасль',
+    )
+    product = models.ForeignKey(
+        SoftwareProduct,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='articles',
+        verbose_name='Программный продукт',
+    )
+    tags = models.ManyToManyField(
+        Tag,
+        blank=True,
+        related_name='articles',
+        verbose_name='Теги',
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='articles',
+        verbose_name='Автор',
+    )
+    status = models.CharField(
+        'Статус',
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_DRAFT,
+    )
+    access_level = models.CharField(
+        'Уровень доступа',
+        max_length=20,
+        choices=ACCESS_CHOICES,
+        default=ACCESS_PUBLIC,
+    )
+    version_number = models.PositiveIntegerField('Версия', default=1)
+    views_count = models.PositiveIntegerField('Просмотры', default=0)
+    is_featured = models.BooleanField('Закреплена на главной', default=False)
+    created_at = models.DateTimeField('Дата создания', auto_now_add=True)
+    updated_at = models.DateTimeField('Дата обновления', auto_now=True)
+    published_at = models.DateTimeField(
+        'Дата публикации',
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        db_table = 'knowledge_article'
+        verbose_name = 'Статья'
+        verbose_name_plural = 'Статьи'
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return self.title
+
+    def is_accessible_by(self, user):
+        """Проверяет доступность статьи для пользователя."""
+        if user and user.is_authenticated:
+            if user.is_admin_role or self.author_id == user.id:
+                return True
+            if self.status != self.STATUS_PUBLISHED:
+                return False
+            if user.is_client_role:
+                return self.access_level in (
+                    self.ACCESS_PUBLIC,
+                    self.ACCESS_CLIENT,
+                )
+            return True
+
+        return (
+            self.status == self.STATUS_PUBLISHED
+            and self.access_level == self.ACCESS_PUBLIC
+        )
+
+
+class ArticleVersion(models.Model):
+    """История версий статьи."""
+
+    article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,
+        related_name='versions',
+        verbose_name='Статья',
+    )
+    version_number = models.PositiveIntegerField('Номер версии')
+    title = models.CharField('Заголовок', max_length=220)
+    content = models.TextField('Содержание')
+    change_note = models.CharField(
+        'Комментарий к изменению',
+        max_length=255,
+        blank=True,
+    )
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='article_versions',
+        verbose_name='Редактор',
+    )
+    created_at = models.DateTimeField('Дата изменения', auto_now_add=True)
+
+    class Meta:
+        db_table = 'knowledge_article_version'
+        verbose_name = 'Версия статьи'
+        verbose_name_plural = 'Версии статей'
+        unique_together = ('article', 'version_number')
+        ordering = ('-version_number', '-created_at')
+
+    def __str__(self):
+        return f'{self.article.title} (v{self.version_number})'
