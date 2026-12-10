@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}База знаний — ООО «Дата Интегрейшн Софтвер»{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="header-left">
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Открыть меню"
+                    aria-expanded="false"
+                    aria-controls="sidebarNav"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <a href="/" class="brand">
+                    <span class="brand-badge">DI</span>
+                    <span class="brand-text">
+                        <strong>DataIntSoft</strong>
+                        <small>Управление знаниями</small>
+                    </span>
+                </a>
+            </div>
+
+            <form action="/search/" method="get" class="header-search" role="search">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ request.GET.q|default:'' }}"
+                    placeholder="Поиск по базе знаний, продуктам..."
+                    aria-label="Поиск по базе знаний"
+                >
+                <button type="submit" class="btn btn-primary btn-sm">Найти</button>
+            </form>
+
+            <div class="header-auth">
+                {% if user.is_authenticated %}
+                    <a href="/cabinet/" class="btn btn-outline btn-sm">
+                        Кабинет ({{ user.get_display_name }})
+                    </a>
+                    {% if user.is_admin_role %}
+                        <a href="/admin-panel/" class="btn btn-accent btn-sm">
+                            Админ-панель
+                        </a>
+                    {% endif %}
+                    <form action="/logout/" method="post" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="/login/" class="btn btn-outline btn-sm">Войти</a>
+                    <a href="/register/" class="btn btn-primary btn-sm">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <nav class="top-nav" aria-label="Основная навигация">
+            <div class="container top-nav-inner">
+                <a href="/" class="top-nav-link">Главная</a>
+                <a href="/knowledge/" class="top-nav-link">База знаний</a>
+                <a href="/categories/" class="top-nav-link">Категории</a>
+                <a href="/industries/" class="top-nav-link">Отрасли</a>
+                <a href="/products/" class="top-nav-link">Программные продукты</a>
+                <a href="/documents/" class="top-nav-link">Документация</a>
+                <a href="/glossary/" class="top-nav-link">Глоссарий</a>
+                <a href="/faq/" class="top-nav-link">FAQ</a>
+                <a href="/about/" class="top-nav-link">О компании</a>
+                <a href="/feedback/" class="top-nav-link">Обратная связь</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container page-layout">
+        <aside class="sidebar" id="sidebarNav" aria-label="Боковое меню">
+            <div class="sidebar-card">
+                <h2 class="sidebar-title">Разделы сервиса</h2>
+                <ul class="sidebar-menu">
+                    <li><a href="/">Главная страница</a></li>
+                    <li><a href="/knowledge/">Каталог статей</a></li>
+                    <li><a href="/categories/">Направления и категории</a></li>
+                    <li><a href="/industries/">Отраслевые решения</a></li>
+                    <li><a href="/products/">Реестр ПО</a></li>
+                    <li><a href="/documents/">Документы и регламенты</a></li>
+                    <li><a href="/glossary/">Глоссарий терминов</a></li>
+                    <li><a href="/faq/">Вопросы и ответы</a></li>
+                    <li><a href="/search/">Расширенный поиск</a></li>
+                    <li><a href="/about/">О компании DataIntSoft</a></li>
+                    <li><a href="/feedback/">Обратная связь</a></li>
+                </ul>
+            </div>
+
+            {% if user.is_authenticated %}
+                <div class="sidebar-card">
+                    <h2 class="sidebar-title">Рабочее пространство</h2>
+                    <ul class="sidebar-menu">
+                        <li><a href="/cabinet/">Личный кабинет</a></li>
+                        <li><a href="/cabinet/materials/">Мои материалы</a></li>
+                        <li><a href="/cabinet/bookmarks/">Избранное</a></li>
+                        <li><a href="/cabinet/notifications/">Уведомления</a></li>
+                        <li><a href="/cabinet/files/">Мои файлы</a></li>
+                        {% if user.is_admin_role %}
+                            <li><a href="/admin-panel/">Панель администратора</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
+        </aside>
+
+        <main class="main-content">
+            {% block breadcrumbs %}{% endblock %}
+            {% block messages %}{% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-col">
+                <strong>ООО «Дата Интегрейшн Софтвер»</strong>
+                <p>Информационный сервис управления знаниями: базы данных, интеграция данных, собственные и партнёрские программные решения.</p>
+            </div>
+            <div class="footer-col">
+                <strong>Отрасли</strong>
+                <ul class="footer-links">
+                    <li><a href="/industries/">Ретейл</a></li>
+                    <li><a href="/industries/">Банковский сектор</a></li>
+                    <li><a href="/industries/">Финансы</a></li>
+                    <li><a href="/industries/">Медицина</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <strong>Разработка</strong>
+                <p>Автор работы: Нева Александра Александровна</p>
+                <p><a href="/feedback/">Форма обратной связи</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
