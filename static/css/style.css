@@ -396,6 +396,54 @@ a:hover {
     color: var(--primary);
 }
 
+.hero-card {
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+}
+
+.hero-subtitle,
+.section-lead {
+    margin: 0 0 16px 0;
+    color: #374151;
+}
+
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.feature-card {
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background-color: #fafbfd;
+}
+
+.feature-card h3 {
+    margin: 8px 0 6px 0;
+    font-size: 16px;
+    color: var(--primary);
+}
+
+.feature-card p {
+    margin: 0;
+    font-size: 14px;
+    color: #4b5563;
+}
+
+.section-footer {
+    margin-top: 16px;
+}
+
+.list-check {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.list-check li {
+    margin-bottom: 6px;
+}
+
 .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

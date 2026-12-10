@@ -24,7 +24,7 @@
                     <span></span>
                     <span></span>
                 </button>
-                <a href="/" class="brand">
+                <a href="{% url 'core:home' %}" class="brand">
                     <span class="brand-badge">DI</span>
                     <span class="brand-text">
                         <strong>DataIntSoft</strong>
@@ -67,7 +67,12 @@
 
         <nav class="top-nav" aria-label="Основная навигация">
             <div class="container top-nav-inner">
-                <a href="/" class="top-nav-link">Главная</a>
+                <a
+                    href="{% url 'core:home' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                >
+                    Главная
+                </a>
                 <a href="/knowledge/" class="top-nav-link">База знаний</a>
                 <a href="/categories/" class="top-nav-link">Категории</a>
                 <a href="/industries/" class="top-nav-link">Отрасли</a>
@@ -75,7 +80,12 @@
                 <a href="/documents/" class="top-nav-link">Документация</a>
                 <a href="/glossary/" class="top-nav-link">Глоссарий</a>
                 <a href="/faq/" class="top-nav-link">FAQ</a>
-                <a href="/about/" class="top-nav-link">О компании</a>
+                <a
+                    href="{% url 'core:about' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                >
+                    О компании
+                </a>
                 <a href="/feedback/" class="top-nav-link">Обратная связь</a>
             </div>
         </nav>
@@ -86,7 +96,14 @@
             <div class="sidebar-card">
                 <h2 class="sidebar-title">Разделы сервиса</h2>
                 <ul class="sidebar-menu">
-                    <li><a href="/">Главная страница</a></li>
+                    <li>
+                        <a
+                            href="{% url 'core:home' %}"
+                            class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                        >
+                            Главная страница
+                        </a>
+                    </li>
                     <li><a href="/knowledge/">Каталог статей</a></li>
                     <li><a href="/categories/">Направления и категории</a></li>
                     <li><a href="/industries/">Отраслевые решения</a></li>
@@ -95,7 +112,14 @@
                     <li><a href="/glossary/">Глоссарий терминов</a></li>
                     <li><a href="/faq/">Вопросы и ответы</a></li>
                     <li><a href="/search/">Расширенный поиск</a></li>
-                    <li><a href="/about/">О компании DataIntSoft</a></li>
+                    <li>
+                        <a
+                            href="{% url 'core:about' %}"
+                            class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                        >
+                            О компании DataIntSoft
+                        </a>
+                    </li>
                     <li><a href="/feedback/">Обратная связь</a></li>
                 </ul>
             </div>

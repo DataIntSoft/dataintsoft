@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — База знаний ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card hero-card">
+    <h1 class="page-title">Информационный сервис управления знаниями</h1>
+    <p class="hero-subtitle">
+        Корпоративный портал ООО «Дата Интегрейшн Софтвер» для систематизации
+        технической документации, проектного опыта и регламентов в области
+        разработки ПО, баз данных и управления данными.
+    </p>
+    <div class="btn-group">
+        <a href="/knowledge/" class="btn btn-primary">Перейти в базу знаний</a>
+        <a href="/products/" class="btn btn-secondary">Реестр программных продуктов</a>
+        <a href="/feedback/" class="btn btn-secondary">Задать вопрос</a>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Ключевые направления работы с данными</h2>
+    <div class="grid-3">
+        {% for item in directions %}
+            <article class="feature-card">
+                <span class="badge badge-info">{{ item.tag }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Отраслевые решения</h2>
+    <p class="section-lead">
+        Решения собственной разработки и внедряемые программные комплексы
+        используются организациями в четырёх основных секторах экономики:
+    </p>
+    <div class="grid-2">
+        {% for industry in industries %}
+            <div class="feature-card">
+                <h3>{{ industry.name }}</h3>
+                <p>{{ industry.details }}</p>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="section-footer">
+        <a href="/industries/" class="btn btn-primary btn-sm">Все отраслевые материалы</a>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Возможности платформы</h2>
+    <ul class="list-check">
+        <li>Единый каталог технических статей и инструкций с фильтрацией по категориям и отраслям.</li>
+        <li>Реестр собственных разработок ООО «Дата Интегрейшн Софтвер» и партнёрского ПО.</li>
+        <li>Глоссарий терминов управления данными и раздел ответов на частые вопросы.</li>
+        <li>Ролевой доступ к материалам (администратор, эксперт, сотрудник, корпоративный клиент).</li>
+        <li>Загрузка пользовательских файлов и формирование отчётов в форматах DOCX и XLSX.</li>
+    </ul>
+</section>
+{% endblock %}
