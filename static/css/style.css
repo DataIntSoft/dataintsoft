@@ -270,6 +270,109 @@ a:hover {
     min-width: 0;
 }
 
+/* Breadcrumbs */
+.breadcrumbs {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.breadcrumbs-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.breadcrumbs-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+}
+
+.breadcrumbs-item + .breadcrumbs-item::before {
+    content: "/";
+    color: #9ca3af;
+}
+
+.breadcrumbs-item span {
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+/* Flash messages */
+.flash-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.flash-message {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    transition: opacity 0.2s ease;
+}
+
+.flash-message.is-hidden {
+    opacity: 0;
+}
+
+.flash-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border-color: #a7f3d0;
+}
+
+.flash-error,
+.flash-danger {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    border-color: #fecaca;
+}
+
+.flash-warning {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+    border-color: #fde68a;
+}
+
+.flash-info,
+.flash-debug {
+    background-color: var(--info-bg);
+    color: var(--info-text);
+    border-color: #bfdbfe;
+}
+
+.flash-close {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    opacity: 0.75;
+}
+
+.flash-close:hover {
+    opacity: 1;
+}
+
 /* Cards & Typography */
 .card {
     background-color: var(--bg-card);

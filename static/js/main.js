@@ -8,4 +8,23 @@ document.addEventListener('DOMContentLoaded', function () {
             menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
     }
+
+    var flashMessages = document.querySelectorAll('.flash-message');
+    flashMessages.forEach(function (alertEl) {
+        var closeBtn = alertEl.querySelector('.flash-close');
+        var removeAlert = function () {
+            alertEl.classList.add('is-hidden');
+            setTimeout(function () {
+                if (alertEl.parentNode) {
+                    alertEl.parentNode.removeChild(alertEl);
+                }
+            }, 200);
+        };
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', removeAlert);
+        }
+
+        setTimeout(removeAlert, 6000);
+    });
 });

@@ -118,8 +118,12 @@
         </aside>
 
         <main class="main-content">
-            {% block breadcrumbs %}{% endblock %}
-            {% block messages %}{% endblock %}
+            {% block breadcrumbs %}
+                {% include 'includes/breadcrumbs.html' %}
+            {% endblock %}
+            {% block messages %}
+                {% include 'includes/messages.html' %}
+            {% endblock %}
             {% block content %}{% endblock %}
         </main>
     </div>

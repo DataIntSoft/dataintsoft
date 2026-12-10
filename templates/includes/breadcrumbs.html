@@ -1,0 +1,19 @@
+<nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol class="breadcrumbs-list">
+        {% if breadcrumbs %}
+            {% for item in breadcrumbs %}
+                <li class="breadcrumbs-item">
+                    {% if item.url and not forloop.last %}
+                        <a href="{{ item.url }}">{{ item.title }}</a>
+                    {% else %}
+                        <span aria-current="page">{{ item.title }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        {% else %}
+            <li class="breadcrumbs-item">
+                <span aria-current="page">Главная</span>
+            </li>
+        {% endif %}
+    </ol>
+</nav>
