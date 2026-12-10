@@ -7,6 +7,8 @@ from .models import (
     Bookmark,
     Category,
     Comment,
+    FAQItem,
+    GlossaryTerm,
     Industry,
     SoftwareProduct,
     Tag,
@@ -97,3 +99,18 @@ class CommentAdmin(admin.ModelAdmin):
 class BookmarkAdmin(admin.ModelAdmin):
     list_display = ('user', 'article', 'created_at')
     search_fields = ('user__username', 'article__title')
+
+
+@admin.register(GlossaryTerm)
+class GlossaryTermAdmin(admin.ModelAdmin):
+    list_display = ('term', 'abbreviation', 'category', 'created_at')
+    list_filter = ('category',)
+    search_fields = ('term', 'abbreviation', 'definition')
+    prepopulated_fields = {'slug': ('term',)}
+
+
+@admin.register(FAQItem)
+class FAQItemAdmin(admin.ModelAdmin):
+    list_display = ('question', 'topic', 'sort_order', 'is_published')
+    list_filter = ('topic', 'is_published')
+    search_fields = ('question', 'answer')

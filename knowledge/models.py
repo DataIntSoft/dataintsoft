@@ -393,3 +393,60 @@ class Bookmark(models.Model):
 
     def __str__(self):
         return f'{self.user} -> {self.article}'
+
+
+class GlossaryTerm(models.Model):
+    """Термин предметной области управления данными и СУБД."""
+
+    term = models.CharField('Термин', max_length=150, unique=True)
+    slug = models.SlugField('URL-код', max_length=150, unique=True)
+    abbreviation = models.CharField(
+        'Аббревиатура',
+        max_length=40,
+        blank=True,
+    )
+    definition = models.TextField('Определение')
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='glossary_terms',
+        verbose_name='Категория',
+    )
+    created_at = models.DateTimeField('Дата добавления', auto_now_add=True)
+
+    class Meta:
+        db_table = 'knowledge_glossary_term'
+        verbose_name = 'Термин глоссария'
+        verbose_name_plural = 'Глоссарий терминов'
+        ordering = ('term',)
+
+    def __str__(self):
+        if self.abbreviation:
+            return f'{self.term} ({self.abbreviation})'
+        return self.term
+
+
+class FAQItem(models.Model):
+    """Часто задаваемый вопрос по платформе и продуктам."""
+
+    question = models.CharField('Вопрос', max_length=255)
+    answer = models.TextField('Ответ')
+    topic = models.CharField(
+        'Раздел',
+        max_length=100,
+        default='Общие вопросы',
+    )
+    sort_order = models.PositiveIntegerField('Порядок сортировки', default=0)
+    is_published = models.BooleanField('Опубликован', default=True)
+    created_at = models.DateTimeField('Дата создания', auto_now_add=True)
+
+    class Meta:
+        db_table = 'knowledge_faq'
+        verbose_name = 'Вопрос FAQ'
+        verbose_name_plural = 'Вопросы и ответы (FAQ)'
+        ordering = ('sort_order', 'id')
+
+    def __str__(self):
+        return self.question
