@@ -17,6 +17,11 @@ urlpatterns = [
         name='add_comment',
     ),
     path(
+        'knowledge/<slug:slug>/bookmark/',
+        views.toggle_bookmark_view,
+        name='toggle_bookmark',
+    ),
+    path(
         'comments/<int:pk>/delete/',
         views.delete_comment_view,
         name='delete_comment',

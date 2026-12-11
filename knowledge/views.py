@@ -6,8 +6,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
-from django.http import FileResponse
+from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
@@ -17,6 +18,7 @@ from .forms import CommentForm
 from .models import (
     Article,
     Attachment,
+    Bookmark,
     Category,
     Comment,
     FAQItem,
@@ -49,14 +51,26 @@ def article_list_view(request):
         industry=industry_slug,
         tag=tag_slug,
         access_level=access_level,
-    )
+    ).annotate(
+        bookmarks_count=Count('bookmarked_by', distinct=True),
+    ).order_by('-created_at', '-id')
 
     paginator = Paginator(articles_qs, 6)
     page_obj = paginator.get_page(request.GET.get('page'))
 
+    user_bookmark_ids = set()
+    if request.user.is_authenticated:
+        user_bookmark_ids = set(
+            Bookmark.objects.filter(
+                user=request.user,
+                article_id__in=[a.id for a in page_obj.object_list],
+            ).values_list('article_id', flat=True),
+        )
+
     context = {
         'breadcrumbs': build_breadcrumbs(('База знаний', None)),
         'page_obj': page_obj,
+        'user_bookmark_ids': user_bookmark_ids,
         'categories': Category.objects.all(),
         'industries': Industry.objects.all(),
         'tags': Tag.objects.all(),
@@ -125,6 +139,7 @@ def article_detail_view(request, slug):
         'breadcrumbs': breadcrumbs,
         'article': article,
         'is_bookmarked': is_bookmarked,
+        'bookmarks_count': article.bookmarked_by.count(),
         'comments': comments,
         'comment_form': CommentForm(),
         'related_articles': related_articles,
@@ -201,6 +216,56 @@ def delete_comment_view(request, pk):
     )
     messages.info(request, 'Комментарий удалён.')
     return redirect('knowledge:article_detail', slug=article_slug)
+
+
+@login_required
+@require_POST
+def toggle_bookmark_view(request, slug):
+    """Добавление или удаление статьи из избранного пользователя."""
+    article = get_object_or_404(Article, slug=slug)
+    if not article.is_accessible_by(request.user):
+        raise PermissionDenied('Нет прав на добавление статьи в избранное.')
+
+    bookmark, created = Bookmark.objects.get_or_create(
+        user=request.user,
+        article=article,
+    )
+    if created:
+        is_bookmarked = True
+        AuditLog.record(
+            request=request,
+            action='Добавлено в избранное',
+            object_type='Article',
+            object_repr=article.title,
+        )
+        messages.success(request, 'Статья добавлена в избранное.')
+    else:
+        bookmark.delete()
+        is_bookmarked = False
+        AuditLog.record(
+            request=request,
+            action='Удалено из избранного',
+            object_type='Article',
+            object_repr=article.title,
+        )
+        messages.info(request, 'Статья удалена из избранного.')
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse(
+            {
+                'is_bookmarked': is_bookmarked,
+                'bookmarks_count': article.bookmarked_by.count(),
+            },
+        )
+
+    next_url = request.POST.get('next', '').strip()
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+    ):
+        return redirect(next_url)
+
+    return redirect('knowledge:article_detail', slug=article.slug)
 
 
 def category_list_view(request):

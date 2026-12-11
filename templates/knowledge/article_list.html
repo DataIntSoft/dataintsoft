@@ -107,6 +107,9 @@
                                 {{ article.get_access_level_display }}
                             </span>
                         {% endif %}
+                        {% if article.id in user_bookmark_ids %}
+                            <span class="badge badge-success">В избранном</span>
+                        {% endif %}
                     </div>
                     <span class="article-views">
                         Просмотров: {{ article.views_count }}
@@ -136,6 +139,7 @@
                 <div class="article-meta">
                     <span>Автор: {{ article.author.get_display_name }}</span>
                     <span>Версия: {{ article.version_number }}</span>
+                    <span>В избранном: {{ article.bookmarks_count }}</span>
                     <span>Обновлено: {{ article.updated_at|date:"d.m.Y" }}</span>
                     <a
                         href="{% url 'knowledge:article_detail' article.slug %}"
