@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Категории знаний — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Категории и направления знаний</h1>
+    <p class="section-lead">
+        Структура тематических разделов базы знаний ООО «Дата Интегрейшн
+        Софтвер» по развитию СУБД, интеграции данных и программным решениям.
+    </p>
+</section>
+
+{% if categories %}
+    <div class="grid-2">
+        {% for cat in categories %}
+            <article class="card">
+                <div class="article-card-header">
+                    <span class="badge badge-info">
+                        Статей: {{ cat.articles_count }}
+                    </span>
+                    {% if cat.terms_count %}
+                        <span class="badge">
+                            Терминов: {{ cat.terms_count }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h2 class="article-card-title">
+                    <a href="{% url 'knowledge:article_list' %}?category={{ cat.slug }}">
+                        {{ cat.name }}
+                    </a>
+                </h2>
+
+                {% if cat.parent %}
+                    <p class="article-views">
+                        Основной раздел: {{ cat.parent.name }}
+                    </p>
+                {% endif %}
+
+                <p class="article-card-summary">
+                    {{ cat.description|default:"Материалы и регламенты по выбранному направлению." }}
+                </p>
+
+                <div class="article-meta">
+                    <a
+                        href="{% url 'knowledge:article_list' %}?category={{ cat.slug }}"
+                        class="btn btn-primary btn-sm"
+                    >
+                        Открыть статьи раздела
+                    </a>
+                    {% if cat.terms_count %}
+                        <a href="/glossary/" class="btn btn-secondary btn-sm">
+                            Глоссарий
+                        </a>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="card">
+        <p class="empty-state">Категории пока не добавлены.</p>
+    </section>
+{% endif %}
+{% endblock %}

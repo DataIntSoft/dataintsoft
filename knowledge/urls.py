@@ -11,4 +11,5 @@ urlpatterns = [
         views.article_detail_view,
         name='article_detail',
     ),
+    path('categories/', views.category_list_view, name='category_list'),
 ]

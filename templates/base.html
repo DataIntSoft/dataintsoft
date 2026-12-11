@@ -79,7 +79,12 @@
                 >
                     База знаний
                 </a>
-                <a href="/categories/" class="top-nav-link">Категории</a>
+                <a
+                    href="{% url 'knowledge:category_list' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}"
+                >
+                    Категории
+                </a>
                 <a href="/industries/" class="top-nav-link">Отрасли</a>
                 <a href="/products/" class="top-nav-link">Программные продукты</a>
                 <a href="/documents/" class="top-nav-link">Документация</a>
@@ -117,7 +122,14 @@
                             Каталог статей
                         </a>
                     </li>
-                    <li><a href="/categories/">Направления и категории</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:category_list' %}"
+                            class="{% if request.resolver_match.url_name == 'category_list' %}active{% endif %}"
+                        >
+                            Направления и категории
+                        </a>
+                    </li>
                     <li><a href="/industries/">Отраслевые решения</a></li>
                     <li><a href="/products/">Реестр ПО</a></li>
                     <li><a href="/documents/">Документы и регламенты</a></li>

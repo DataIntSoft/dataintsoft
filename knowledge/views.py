@@ -1,11 +1,11 @@
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import Count, F
 from django.shortcuts import get_object_or_404, render
 
 from core.breadcrumbs import build_breadcrumbs
 
-from .models import Article, Category, Industry, Tag
+from .models import Article, Category, GlossaryTerm, Industry, Tag
 from .services import filter_articles, get_accessible_articles
 
 
@@ -93,3 +93,27 @@ def article_detail_view(request, slug):
         'related_articles': related_articles,
     }
     return render(request, 'knowledge/article_detail.html', context)
+
+
+def category_list_view(request):
+    """Страница категорий и тематических направлений базы знаний."""
+    accessible = get_accessible_articles(request.user)
+    article_counts = dict(
+        accessible.values_list('category_id').annotate(total=Count('id')),
+    )
+    term_counts = dict(
+        GlossaryTerm.objects.values_list('category_id').annotate(
+            total=Count('id'),
+        ),
+    )
+
+    categories = list(Category.objects.select_related('parent').all())
+    for cat in categories:
+        cat.articles_count = article_counts.get(cat.id, 0)
+        cat.terms_count = term_counts.get(cat.id, 0)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Категории', None)),
+        'categories': categories,
+    }
+    return render(request, 'knowledge/category_list.html', context)
