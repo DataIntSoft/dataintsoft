@@ -21,4 +21,5 @@ urlpatterns = [
         name='document_download',
     ),
     path('glossary/', views.glossary_list_view, name='glossary_list'),
+    path('faq/', views.faq_list_view, name='faq_list'),
 ]

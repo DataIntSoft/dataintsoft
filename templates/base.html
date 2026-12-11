@@ -109,7 +109,12 @@
                 >
                     Глоссарий
                 </a>
-                <a href="/faq/" class="top-nav-link">FAQ</a>
+                <a
+                    href="{% url 'knowledge:faq_list' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'faq_list' %}active{% endif %}"
+                >
+                    FAQ
+                </a>
                 <a
                     href="{% url 'core:about' %}"
                     class="top-nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
@@ -182,7 +187,14 @@
                             Глоссарий терминов
                         </a>
                     </li>
-                    <li><a href="/faq/">Вопросы и ответы</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:faq_list' %}"
+                            class="{% if request.resolver_match.url_name == 'faq_list' %}active{% endif %}"
+                        >
+                            Вопросы и ответы
+                        </a>
+                    </li>
                     <li><a href="/search/">Расширенный поиск</a></li>
                     <li>
                         <a

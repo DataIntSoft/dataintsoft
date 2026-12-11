@@ -27,4 +27,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setTimeout(removeAlert, 6000);
     });
+
+    var faqQuestions = document.querySelectorAll('.faq-question');
+    faqQuestions.forEach(function (button) {
+        button.addEventListener('click', function () {
+            var item = button.closest('.faq-item');
+            if (!item) {
+                return;
+            }
+            var isOpen = item.classList.toggle('is-open');
+            button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
 });

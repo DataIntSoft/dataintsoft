@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Частые вопросы (FAQ) — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Часто задаваемые вопросы (FAQ)</h1>
+    <p class="section-lead">
+        Ответы на популярные вопросы по работе с базой знаний, правам доступа,
+        загрузке файлов и программным решениям компании.
+    </p>
+
+    <form method="get" action="{% url 'knowledge:faq_list' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по вопросам и ответам</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Введите ключевое слово..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_topic">Раздел</label>
+            <select id="id_topic" name="topic" class="form-control">
+                <option value="">Все разделы</option>
+                {% for topic_name in topics %}
+                    <option
+                        value="{{ topic_name }}"
+                        {% if selected_topic == topic_name %}selected{% endif %}
+                    >
+                        {{ topic_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{% url 'knowledge:faq_list' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+{% if grouped_faqs %}
+    {% for topic_name, items in grouped_faqs %}
+        <section class="card">
+            <h2 class="section-title">{{ topic_name }}</h2>
+            <div class="faq-list">
+                {% for item in items %}
+                    <div class="faq-item {% if forloop.parentloop.first and forloop.first %}is-open{% endif %}">
+                        <button
+                            type="button"
+                            class="faq-question"
+                            aria-expanded="{% if forloop.parentloop.first and forloop.first %}true{% else %}false{% endif %}"
+                        >
+                            <span>{{ item.question }}</span>
+                            <span class="faq-icon" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            <p>{{ item.answer|linebreaksbr }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+{% else %}
+    <section class="card">
+        <p class="empty-state">
+            По вашему запросу вопросы не найдены.
+        </p>
+    </section>
+{% endif %}
+
+<section class="card">
+    <h2 class="section-title">Не нашли ответ на свой вопрос?</h2>
+    <p class="section-lead">
+        Отправьте обращение специалистам ООО «Дата Интегрейшн Софтвер» через
+        форму обратной связи.
+    </p>
+    <a href="/feedback/" class="btn btn-primary btn-sm">Перейти к форме обратной связи</a>
+</section>
+{% endblock %}

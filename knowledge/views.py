@@ -13,6 +13,7 @@ from .models import (
     Article,
     Attachment,
     Category,
+    FAQItem,
     GlossaryTerm,
     Industry,
     SoftwareProduct,
@@ -323,3 +324,37 @@ def glossary_list_view(request):
         'selected_category': category_slug,
     }
     return render(request, 'knowledge/glossary_list.html', context)
+
+
+def faq_list_view(request):
+    """Часто задаваемые вопросы с группировкой по разделам."""
+    query = request.GET.get('q', '').strip()
+    topic = request.GET.get('topic', '').strip()
+
+    base_qs = FAQItem.objects.filter(is_published=True)
+    topics = list(
+        base_qs.values_list('topic', flat=True).distinct().order_by('topic'),
+    )
+
+    faq_qs = base_qs
+    if query:
+        faq_qs = faq_qs.filter(
+            Q(question__icontains=query) | Q(answer__icontains=query),
+        )
+    if topic:
+        faq_qs = faq_qs.filter(topic=topic)
+
+    grouped_map = {}
+    for item in faq_qs:
+        grouped_map.setdefault(item.topic, []).append(item)
+
+    grouped_faqs = list(grouped_map.items())
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Частые вопросы (FAQ)', None)),
+        'grouped_faqs': grouped_faqs,
+        'topics': topics,
+        'selected_query': query,
+        'selected_topic': topic,
+    }
+    return render(request, 'knowledge/faq_list.html', context)
