@@ -1,11 +1,12 @@
 import os
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
 from django.http import FileResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 
 from core.breadcrumbs import build_breadcrumbs
 
@@ -23,6 +24,7 @@ from .services import (
     filter_articles,
     get_accessible_articles,
     get_accessible_attachments,
+    get_available_access_choices,
 )
 
 
@@ -32,6 +34,7 @@ def article_list_view(request):
     category_slug = request.GET.get('category', '').strip()
     industry_slug = request.GET.get('industry', '').strip()
     tag_slug = request.GET.get('tag', '').strip()
+    access_level = request.GET.get('access_level', '').strip()
 
     articles_qs = get_accessible_articles(request.user)
     articles_qs = filter_articles(
@@ -40,6 +43,7 @@ def article_list_view(request):
         category=category_slug,
         industry=industry_slug,
         tag=tag_slug,
+        access_level=access_level,
     )
 
     paginator = Paginator(articles_qs, 6)
@@ -51,10 +55,12 @@ def article_list_view(request):
         'categories': Category.objects.all(),
         'industries': Industry.objects.all(),
         'tags': Tag.objects.all(),
+        'access_choices': get_available_access_choices(request.user),
         'selected_query': query,
         'selected_category': category_slug,
         'selected_industry': industry_slug,
         'selected_tag': tag_slug,
+        'selected_access': access_level,
     }
     return render(request, 'knowledge/article_list.html', context)
 
@@ -76,6 +82,14 @@ def article_detail_view(request, slug):
     )
 
     if not article.is_accessible_by(request.user):
+        if not request.user.is_authenticated:
+            messages.warning(
+                request,
+                'Для доступа к закрытому материалу войдите в систему.',
+            )
+            return redirect(
+                f'{resolve_url(settings.LOGIN_URL)}?next={request.path}',
+            )
         raise PermissionDenied('У вас нет прав для просмотра этой статьи.')
 
     Article.objects.filter(pk=article.pk).update(

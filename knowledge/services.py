@@ -27,7 +27,14 @@ def get_accessible_articles(user):
     return queryset.filter(access_level=Article.ACCESS_PUBLIC)
 
 
-def filter_articles(queryset, query='', category='', industry='', tag=''):
+def filter_articles(
+    queryset,
+    query='',
+    category='',
+    industry='',
+    tag='',
+    access_level='',
+):
     """Применяет поисковый запрос и фильтры к выборке статей."""
     if query:
         queryset = queryset.filter(
@@ -41,7 +48,21 @@ def filter_articles(queryset, query='', category='', industry='', tag=''):
         queryset = queryset.filter(industry__slug=industry)
     if tag:
         queryset = queryset.filter(tags__slug=tag)
+    if access_level:
+        queryset = queryset.filter(access_level=access_level)
     return queryset.distinct()
+
+
+def get_available_access_choices(user):
+    """Возвращает уровни доступа статей, разрешённые пользователю."""
+    if not user or not user.is_authenticated:
+        return [(Article.ACCESS_PUBLIC, 'Публичный')]
+    if user.is_client_role:
+        return [
+            (Article.ACCESS_PUBLIC, 'Публичный'),
+            (Article.ACCESS_CLIENT, 'Для клиентов и сотрудников'),
+        ]
+    return list(Article.ACCESS_CHOICES)
 
 
 def get_accessible_attachments(user):
