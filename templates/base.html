@@ -33,7 +33,7 @@
                 </a>
             </div>
 
-            <form action="/search/" method="get" class="header-search" role="search">
+            <form action="{% url 'knowledge:global_search' %}" method="get" class="header-search" role="search">
                 <input
                     type="search"
                     name="q"
@@ -195,7 +195,14 @@
                             Вопросы и ответы
                         </a>
                     </li>
-                    <li><a href="/search/">Расширенный поиск</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:global_search' %}"
+                            class="{% if request.resolver_match.url_name == 'global_search' %}active{% endif %}"
+                        >
+                            Расширенный поиск
+                        </a>
+                    </li>
                     <li>
                         <a
                             href="{% url 'core:about' %}"

@@ -22,4 +22,5 @@ urlpatterns = [
     ),
     path('glossary/', views.glossary_list_view, name='glossary_list'),
     path('faq/', views.faq_list_view, name='faq_list'),
+    path('search/', views.global_search_view, name='global_search'),
 ]

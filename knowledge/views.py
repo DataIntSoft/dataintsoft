@@ -358,3 +358,100 @@ def faq_list_view(request):
         'selected_topic': topic,
     }
     return render(request, 'knowledge/faq_list.html', context)
+
+
+def global_search_view(request):
+    """Глобальный поиск по статьям, продуктам, документам, глоссарию и FAQ."""
+    query = request.GET.get('q', '').strip()
+    scope = request.GET.get('scope', 'all').strip()
+    industry_slug = request.GET.get('industry', '').strip()
+
+    valid_scopes = {'all', 'articles', 'products', 'documents', 'glossary', 'faq'}
+    if scope not in valid_scopes:
+        scope = 'all'
+
+    articles = []
+    products = []
+    documents = []
+    terms = []
+    faqs = []
+
+    if query:
+        if scope in ('all', 'articles'):
+            articles_qs = get_accessible_articles(request.user).filter(
+                Q(title__icontains=query)
+                | Q(summary__icontains=query)
+                | Q(content__icontains=query)
+                | Q(tags__name__icontains=query),
+            )
+            if industry_slug:
+                articles_qs = articles_qs.filter(industry__slug=industry_slug)
+            articles = list(articles_qs.distinct())
+
+        if scope in ('all', 'products'):
+            products_qs = SoftwareProduct.objects.prefetch_related(
+                'industries',
+            ).filter(
+                Q(name__icontains=query)
+                | Q(vendor__icontains=query)
+                | Q(short_description__icontains=query)
+                | Q(description__icontains=query),
+            )
+            if industry_slug:
+                products_qs = products_qs.filter(
+                    industries__slug=industry_slug,
+                )
+            products = list(products_qs.distinct())
+
+        if scope in ('all', 'documents'):
+            documents = list(
+                get_accessible_attachments(request.user).filter(
+                    Q(title__icontains=query)
+                    | Q(article__title__icontains=query),
+                ),
+            )
+
+        if scope in ('all', 'glossary'):
+            terms = list(
+                GlossaryTerm.objects.select_related('category').filter(
+                    Q(term__icontains=query)
+                    | Q(abbreviation__icontains=query)
+                    | Q(definition__icontains=query),
+                ),
+            )
+
+        if scope in ('all', 'faq'):
+            faqs = list(
+                FAQItem.objects.filter(is_published=True).filter(
+                    Q(question__icontains=query)
+                    | Q(answer__icontains=query),
+                ),
+            )
+
+    total_results = (
+        len(articles)
+        + len(products)
+        + len(documents)
+        + len(terms)
+        + len(faqs)
+    )
+    popular_articles = get_accessible_articles(request.user).order_by(
+        '-views_count',
+    )[:5]
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Поиск', None)),
+        'query': query,
+        'scope': scope,
+        'selected_industry': industry_slug,
+        'industries': Industry.objects.all(),
+        'articles': articles,
+        'products': products,
+        'documents': documents,
+        'terms': terms,
+        'faqs': faqs,
+        'total_results': total_results,
+        'popular_articles': popular_articles,
+        'quick_queries': ['PostgreSQL', 'ETL', 'MDM', 'DWH', '152-ФЗ', 'DataHub'],
+    }
+    return render(request, 'knowledge/search.html', context)

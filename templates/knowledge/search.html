@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Поиск по базе знаний — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Расширенный поиск</h1>
+    <p class="section-lead">
+        Поиск по статьям базы знаний, программным продуктам, загруженным
+        документам, глоссарию и разделу FAQ.
+    </p>
+
+    <form method="get" action="{% url 'knowledge:global_search' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поисковый запрос</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ query }}"
+                class="form-control"
+                placeholder="Введите термин, название продукта или ключевые слова..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_scope">Раздел</label>
+            <select id="id_scope" name="scope" class="form-control">
+                <option value="all" {% if scope == 'all' %}selected{% endif %}>Все разделы</option>
+                <option value="articles" {% if scope == 'articles' %}selected{% endif %}>Статьи</option>
+                <option value="products" {% if scope == 'products' %}selected{% endif %}>Программные продукты</option>
+                <option value="documents" {% if scope == 'documents' %}selected{% endif %}>Документация</option>
+                <option value="glossary" {% if scope == 'glossary' %}selected{% endif %}>Глоссарий</option>
+                <option value="faq" {% if scope == 'faq' %}selected{% endif %}>FAQ</option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="id_industry">Отрасль</label>
+            <select id="id_industry" name="industry" class="form-control">
+                <option value="">Все отрасли</option>
+                {% for ind in industries %}
+                    <option
+                        value="{{ ind.slug }}"
+                        {% if selected_industry == ind.slug %}selected{% endif %}
+                    >
+                        {{ ind.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Искать</button>
+            <a href="{% url 'knowledge:global_search' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+
+    <div class="alphabet-bar">
+        <span class="article-views">Частые запросы:</span>
+        {% for item in quick_queries %}
+            <a href="{% url 'knowledge:global_search' %}?q={{ item|urlencode }}" class="tag-chip">
+                {{ item }}
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if query %}
+    <section class="card">
+        <h2 class="section-title">
+            Результаты поиска по запросу «{{ query }}» ({{ total_results }})
+        </h2>
+        {% if total_results == 0 %}
+            <p class="empty-state">
+                Совпадений не найдено. Попробуйте изменить формулировку или
+                расширить область поиска.
+            </p>
+        {% endif %}
+    </section>
+
+    {% if articles %}
+        <section class="card">
+            <h2 class="section-title">Статьи базы знаний ({{ articles|length }})</h2>
+            <ul class="list-check">
+                {% for article in articles %}
+                    <li>
+                        <a href="{% url 'knowledge:article_detail' article.slug %}">
+                            <strong>{{ article.title }}</strong>
+                        </a>
+                        — {{ article.category.name }}
+                        {% if article.industry %}({{ article.industry.name }}){% endif %}
+                        <br>
+                        <span class="article-views">{{ article.summary }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if products %}
+        <section class="card">
+            <h2 class="section-title">Программные продукты ({{ products|length }})</h2>
+            <ul class="list-check">
+                {% for product in products %}
+                    <li>
+                        <strong>{{ product.name }}</strong>
+                        ({{ product.get_product_type_display }}, v{{ product.version }})
+                        — {{ product.short_description }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if documents %}
+        <section class="card">
+            <h2 class="section-title">Документы и файлы ({{ documents|length }})</h2>
+            <ul class="list-check">
+                {% for doc in documents %}
+                    <li>
+                        <strong>{{ doc.title }}</strong>
+                        <span class="badge">{{ doc.file_ext|upper }}</span>
+                        <a
+                            href="{% url 'knowledge:document_download' doc.pk %}"
+                            class="btn btn-primary btn-sm"
+                        >
+                            Скачать
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if terms %}
+        <section class="card">
+            <h2 class="section-title">Термины глоссария ({{ terms|length }})</h2>
+            <ul class="list-check">
+                {% for term in terms %}
+                    <li>
+                        <strong>{{ term.term }}</strong>
+                        {% if term.abbreviation %}({{ term.abbreviation }}){% endif %}
+                        — {{ term.definition }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if faqs %}
+        <section class="card">
+            <h2 class="section-title">Частые вопросы ({{ faqs|length }})</h2>
+            <ul class="list-check">
+                {% for item in faqs %}
+                    <li>
+                        <strong>{{ item.question }}</strong><br>
+                        {{ item.answer }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% else %}
+    <section class="card">
+        <h2 class="section-title">Популярные материалы базы знаний</h2>
+        {% if popular_articles %}
+            <ul class="list-check">
+                {% for article in popular_articles %}
+                    <li>
+                        <a href="{% url 'knowledge:article_detail' article.slug %}">
+                            {{ article.title }}
+                        </a>
+                        <span class="article-views">(просмотров: {{ article.views_count }})</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">Материалы пока не опубликованы.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}
