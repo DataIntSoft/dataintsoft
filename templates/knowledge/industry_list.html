@@ -59,7 +59,7 @@
                     Статьи отрасли
                 </a>
                 <a
-                    href="/products/?industry={{ ind.slug }}"
+                    href="{% url 'knowledge:product_list' %}?industry={{ ind.slug }}"
                     class="btn btn-secondary btn-sm"
                 >
                     ПО для отрасли

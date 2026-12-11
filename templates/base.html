@@ -91,7 +91,12 @@
                 >
                     Отрасли
                 </a>
-                <a href="/products/" class="top-nav-link">Программные продукты</a>
+                <a
+                    href="{% url 'knowledge:product_list' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}"
+                >
+                    Программные продукты
+                </a>
                 <a href="/documents/" class="top-nav-link">Документация</a>
                 <a href="/glossary/" class="top-nav-link">Глоссарий</a>
                 <a href="/faq/" class="top-nav-link">FAQ</a>
@@ -143,7 +148,14 @@
                             Отраслевые решения
                         </a>
                     </li>
-                    <li><a href="/products/">Реестр ПО</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:product_list' %}"
+                            class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}"
+                        >
+                            Реестр ПО
+                        </a>
+                    </li>
                     <li><a href="/documents/">Документы и регламенты</a></li>
                     <li><a href="/glossary/">Глоссарий терминов</a></li>
                     <li><a href="/faq/">Вопросы и ответы</a></li>

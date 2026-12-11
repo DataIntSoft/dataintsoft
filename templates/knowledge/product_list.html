@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Программные продукты — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Реестр программных продуктов</h1>
+    <p class="section-lead">
+        Собственные программные решения ООО «Дата Интегрейшн Софтвер» и
+        внедряемое программное обеспечение партнёров для корпоративных
+        заказчиков.
+    </p>
+
+    <form method="get" action="{% url 'knowledge:product_list' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по названию или вендору</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Например: DataHub, Postgres..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_type">Происхождение</label>
+            <select id="id_type" name="type" class="form-control">
+                <option value="">Все решения</option>
+                {% for value, label in type_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="id_industry">Отрасль</label>
+            <select id="id_industry" name="industry" class="form-control">
+                <option value="">Все отрасли</option>
+                {% for ind in industries %}
+                    <option
+                        value="{{ ind.slug }}"
+                        {% if selected_industry == ind.slug %}selected{% endif %}
+                    >
+                        {{ ind.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="id_status">Статус</label>
+            <select id="id_status" name="status" class="form-control">
+                <option value="">Любой статус</option>
+                {% for value, label in status_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{% url 'knowledge:product_list' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+{% if products %}
+    <div class="grid-2">
+        {% for product in products %}
+            <article class="card">
+                <div class="article-card-header">
+                    <span class="badge {% if product.product_type == 'own' %}badge-success{% else %}badge-info{% endif %}">
+                        {{ product.get_product_type_display }}
+                    </span>
+                    <span class="badge">{{ product.get_status_display }}</span>
+                </div>
+
+                <h2 class="article-card-title">{{ product.name }}</h2>
+                <p class="article-views">
+                    Вендор: {{ product.vendor }} | Версия: v{{ product.version }}
+                </p>
+                <p class="article-card-summary">{{ product.short_description }}</p>
+                <p>{{ product.description }}</p>
+
+                {% if product.industries.all %}
+                    <div class="tag-list">
+                        {% for ind in product.industries.all %}
+                            <a
+                                href="{% url 'knowledge:product_list' %}?industry={{ ind.slug }}"
+                                class="tag-chip"
+                            >
+                                {{ ind.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="article-meta">
+                    <span>Статей в базе: {{ product.articles_count }}</span>
+                    <a
+                        href="{% url 'knowledge:article_list' %}?q={{ product.name|urlencode }}"
+                        class="btn btn-primary btn-sm"
+                    >
+                        Материалы по продукту
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    <section class="card">
+        <h2 class="section-title">Сводная таблица продуктов</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Тип</th>
+                        <th>Разработчик / вендор</th>
+                        <th>Версия</th>
+                        <th>Статус</th>
+                        <th>Отрасли</th>
+                        <th>Статей</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td><strong>{{ product.name }}</strong></td>
+                            <td>{{ product.get_product_type_display }}</td>
+                            <td>{{ product.vendor }}</td>
+                            <td>v{{ product.version }}</td>
+                            <td>{{ product.get_status_display }}</td>
+                            <td>
+                                {% for ind in product.industries.all %}
+                                    {{ ind.name }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    —
+                                {% endfor %}
+                            </td>
+                            <td>{{ product.articles_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% else %}
+    <section class="card">
+        <p class="empty-state">
+            По заданным критериям программные продукты не найдены.
+        </p>
+    </section>
+{% endif %}
+{% endblock %}

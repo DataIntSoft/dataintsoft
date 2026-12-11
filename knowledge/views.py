@@ -1,11 +1,18 @@
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Count, F
+from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, render
 
 from core.breadcrumbs import build_breadcrumbs
 
-from .models import Article, Category, GlossaryTerm, Industry, Tag
+from .models import (
+    Article,
+    Category,
+    GlossaryTerm,
+    Industry,
+    SoftwareProduct,
+    Tag,
+)
 from .services import filter_articles, get_accessible_articles
 
 
@@ -155,3 +162,50 @@ def industry_list_view(request):
         'industry_articles': industry_articles,
     }
     return render(request, 'knowledge/industry_list.html', context)
+
+
+def product_list_view(request):
+    """Реестр программных продуктов с поиском и фильтрацией."""
+    query = request.GET.get('q', '').strip()
+    product_type = request.GET.get('type', '').strip()
+    industry_slug = request.GET.get('industry', '').strip()
+    status = request.GET.get('status', '').strip()
+
+    products_qs = SoftwareProduct.objects.prefetch_related('industries').all()
+    if query:
+        products_qs = products_qs.filter(
+            Q(name__icontains=query)
+            | Q(vendor__icontains=query)
+            | Q(short_description__icontains=query)
+            | Q(description__icontains=query),
+        )
+    if product_type:
+        products_qs = products_qs.filter(product_type=product_type)
+    if industry_slug:
+        products_qs = products_qs.filter(industries__slug=industry_slug)
+    if status:
+        products_qs = products_qs.filter(status=status)
+
+    products_qs = products_qs.distinct()
+
+    accessible = get_accessible_articles(request.user)
+    article_counts = dict(
+        accessible.values_list('product_id').annotate(total=Count('id')),
+    )
+
+    products = list(products_qs)
+    for product in products:
+        product.articles_count = article_counts.get(product.id, 0)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Программные продукты', None)),
+        'products': products,
+        'industries': Industry.objects.all(),
+        'type_choices': SoftwareProduct.TYPE_CHOICES,
+        'status_choices': SoftwareProduct.STATUS_CHOICES,
+        'selected_query': query,
+        'selected_type': product_type,
+        'selected_industry': industry_slug,
+        'selected_status': status,
+    }
+    return render(request, 'knowledge/product_list.html', context)
