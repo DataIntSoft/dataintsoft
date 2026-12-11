@@ -858,6 +858,21 @@ a:hover {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
+.field-errors,
+.field-errors ul {
+    margin: 4px 0 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--error-text);
+    font-size: 13px;
+}
+
+.help-text {
+    margin: 4px 0 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
 /* Tables */
 .table-wrapper {
     width: 100%;

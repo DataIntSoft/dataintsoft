@@ -121,7 +121,12 @@
                 >
                     О компании
                 </a>
-                <a href="/feedback/" class="top-nav-link">Обратная связь</a>
+                <a
+                    href="{% url 'core:feedback' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'feedback' %}active{% endif %}"
+                >
+                    Обратная связь
+                </a>
             </div>
         </nav>
     </header>
@@ -211,7 +216,14 @@
                             О компании DataIntSoft
                         </a>
                     </li>
-                    <li><a href="/feedback/">Обратная связь</a></li>
+                    <li>
+                        <a
+                            href="{% url 'core:feedback' %}"
+                            class="{% if request.resolver_match.url_name == 'feedback' %}active{% endif %}"
+                        >
+                            Обратная связь
+                        </a>
+                    </li>
                 </ul>
             </div>
 
@@ -261,7 +273,7 @@
             <div class="footer-col">
                 <strong>Разработка</strong>
                 <p>Автор работы: Нева Александра Александровна</p>
-                <p><a href="/feedback/">Форма обратной связи</a></p>
+                <p><a href="{% url 'core:feedback' %}">Форма обратной связи</a></p>
             </div>
         </div>
     </footer>

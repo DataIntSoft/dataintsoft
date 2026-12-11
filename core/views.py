@@ -1,6 +1,9 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
 
 from .breadcrumbs import build_breadcrumbs
+from .forms import FeedbackForm
+from .models import AuditLog
 
 
 def home_view(request):
@@ -106,3 +109,45 @@ def about_view(request):
         'company_facts': company_facts,
     }
     return render(request, 'core/about.html', context)
+
+
+def feedback_view(request):
+    """Страница обратной связи с сохранением обращения в БД."""
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {
+            'sender_name': request.user.get_display_name(),
+            'sender_email': request.user.email,
+            'company': request.user.department,
+        }
+
+    if request.method == 'POST':
+        form = FeedbackForm(request.POST, request.FILES)
+        if form.is_valid():
+            feedback = form.save(commit=False)
+            if request.user.is_authenticated:
+                feedback.user = request.user
+            feedback.save()
+            AuditLog.record(
+                request=request,
+                action='Отправлено обращение',
+                object_type='FeedbackMessage',
+                object_repr=feedback.subject,
+            )
+            messages.success(
+                request,
+                'Ваше обращение успешно отправлено и принято в работу.',
+            )
+            return redirect('core:feedback')
+        messages.error(
+            request,
+            'Не удалось отправить обращение. Проверьте заполненные поля.',
+        )
+    else:
+        form = FeedbackForm(initial=initial)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Обратная связь', None)),
+        'form': form,
+    }
+    return render(request, 'core/feedback.html', context)
