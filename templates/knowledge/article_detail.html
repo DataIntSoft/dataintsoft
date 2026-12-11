@@ -141,6 +141,32 @@
     {% else %}
         <p class="empty-state">К этой статье файлы пока не прикреплены.</p>
     {% endif %}
+
+    {% if can_upload_attachment %}
+        <form
+            method="post"
+            action="{% url 'knowledge:article_upload' article.slug %}"
+            enctype="multipart/form-data"
+            class="upload-inline-form"
+        >
+            {% csrf_token %}
+            <div class="filter-bar">
+                <div class="filter-field filter-grow">
+                    <label for="id_title">Название нового файла</label>
+                    {{ attachment_form.title }}
+                </div>
+                <div class="filter-field filter-grow">
+                    <label for="id_file">Файл</label>
+                    {{ attachment_form.file }}
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        Прикрепить файл
+                    </button>
+                </div>
+            </div>
+        </form>
+    {% endif %}
 </section>
 
 <section class="card">

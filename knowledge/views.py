@@ -13,8 +13,9 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, Notification
+from users.permissions import can_edit_article
 
-from .forms import CommentForm
+from .forms import AttachmentUploadForm, CommentForm
 from .models import (
     Article,
     Attachment,
@@ -142,6 +143,8 @@ def article_detail_view(request, slug):
         'bookmarks_count': article.bookmarked_by.count(),
         'comments': comments,
         'comment_form': CommentForm(),
+        'attachment_form': AttachmentUploadForm(include_article=False),
+        'can_upload_attachment': can_edit_article(request.user, article),
         'related_articles': related_articles,
     }
     return render(request, 'knowledge/article_detail.html', context)
@@ -444,6 +447,113 @@ def document_download_view(request, pk):
         as_attachment=True,
         filename=filename,
     )
+
+
+@login_required
+def upload_document_view(request):
+    """Загрузка документа с компьютера пользователя в библиотеку."""
+    articles_qs = get_accessible_articles(request.user)
+
+    if request.method == 'POST':
+        form = AttachmentUploadForm(
+            request.POST,
+            request.FILES,
+            articles_qs=articles_qs,
+        )
+        if form.is_valid():
+            attachment = form.save(commit=False)
+            attachment.uploaded_by = request.user
+            attachment.save()
+            AuditLog.record(
+                request=request,
+                action='Загружен документ',
+                object_type='Attachment',
+                object_repr=attachment.title,
+            )
+            messages.success(
+                request,
+                f'Файл «{attachment.title}» успешно загружен в систему.',
+            )
+            return redirect('knowledge:document_list')
+        messages.error(request, 'Проверьте параметры загружаемого файла.')
+    else:
+        form = AttachmentUploadForm(articles_qs=articles_qs)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Документация', '/documents/'),
+            ('Загрузка файла', None),
+        ),
+        'form': form,
+    }
+    return render(request, 'knowledge/document_upload.html', context)
+
+
+@login_required
+@require_POST
+def upload_article_attachment_view(request, slug):
+    """Прикрепление файла непосредственно к статье базы знаний."""
+    article = get_object_or_404(Article, slug=slug)
+    if not can_edit_article(request.user, article):
+        raise PermissionDenied('Нет прав на добавление файлов к этой статье.')
+
+    form = AttachmentUploadForm(
+        request.POST,
+        request.FILES,
+        include_article=False,
+    )
+    if form.is_valid():
+        attachment = form.save(commit=False)
+        attachment.article = article
+        attachment.uploaded_by = request.user
+        attachment.save()
+        AuditLog.record(
+            request=request,
+            action='Прикреплён файл к статье',
+            object_type='Attachment',
+            object_repr=f'{article.title}: {attachment.title}',
+        )
+        messages.success(
+            request,
+            f'Файл «{attachment.title}» прикреплён к статье.',
+        )
+    else:
+        for err_list in form.errors.values():
+            for err in err_list:
+                messages.error(request, err)
+
+    return redirect('knowledge:article_detail', slug=article.slug)
+
+
+@login_required
+@require_POST
+def delete_document_view(request, pk):
+    """Удаление загруженного файла его автором или администратором."""
+    attachment = get_object_or_404(Attachment, pk=pk)
+    is_owner = attachment.uploaded_by_id == request.user.id
+    if not (request.user.is_admin_role or is_owner):
+        raise PermissionDenied('Вы не можете удалить чужой файл.')
+
+    title = attachment.title
+    if attachment.file:
+        attachment.file.delete(save=False)
+    attachment.delete()
+
+    AuditLog.record(
+        request=request,
+        action='Удалён документ',
+        object_type='Attachment',
+        object_repr=title,
+    )
+    messages.info(request, f'Документ «{title}» удалён.')
+
+    next_url = request.POST.get('next', '').strip()
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+    ):
+        return redirect(next_url)
+    return redirect('knowledge:document_list')
 
 
 def glossary_list_view(request):

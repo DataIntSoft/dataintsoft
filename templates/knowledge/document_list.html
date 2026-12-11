@@ -4,11 +4,20 @@
 
 {% block content %}
 <section class="card">
-    <h1 class="page-title">Библиотека документации и регламентов</h1>
-    <p class="section-lead">
-        Технические регламенты, SQL-шаблоны, спецификации конвейеров загрузки
-        данных и сопроводительные файлы к статьям базы знаний.
-    </p>
+    <div class="article-card-header">
+        <div>
+            <h1 class="page-title">Библиотека документации и регламентов</h1>
+            <p class="section-lead">
+                Технические регламенты, SQL-шаблоны, спецификации конвейеров
+                загрузки данных и сопроводительные файлы к статьям базы знаний.
+            </p>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'knowledge:document_upload' %}" class="btn btn-primary btn-sm">
+                Загрузить файл
+            </a>
+        {% endif %}
+    </div>
 
     <form method="get" action="{% url 'knowledge:document_list' %}" class="filter-bar">
         <div class="filter-field filter-grow">
@@ -84,12 +93,28 @@
                             </td>
                             <td>{{ doc.downloads_count }}</td>
                             <td>
-                                <a
-                                    href="{% url 'knowledge:document_download' doc.pk %}"
-                                    class="btn btn-primary btn-sm"
-                                >
-                                    Скачать
-                                </a>
+                                <div class="btn-group">
+                                    <a
+                                        href="{% url 'knowledge:document_download' doc.pk %}"
+                                        class="btn btn-primary btn-sm"
+                                    >
+                                        Скачать
+                                    </a>
+                                    {% if user.is_authenticated %}
+                                        {% if user == doc.uploaded_by or user.is_admin_role %}
+                                            <form
+                                                method="post"
+                                                action="{% url 'knowledge:document_delete' doc.pk %}"
+                                                class="inline-form"
+                                            >
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-secondary btn-sm">
+                                                    Удалить
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                     {% endfor %}

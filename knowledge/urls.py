@@ -22,6 +22,11 @@ urlpatterns = [
         name='toggle_bookmark',
     ),
     path(
+        'knowledge/<slug:slug>/upload/',
+        views.upload_article_attachment_view,
+        name='article_upload',
+    ),
+    path(
         'comments/<int:pk>/delete/',
         views.delete_comment_view,
         name='delete_comment',
@@ -31,9 +36,19 @@ urlpatterns = [
     path('products/', views.product_list_view, name='product_list'),
     path('documents/', views.document_list_view, name='document_list'),
     path(
+        'documents/upload/',
+        views.upload_document_view,
+        name='document_upload',
+    ),
+    path(
         'documents/<int:pk>/download/',
         views.document_download_view,
         name='document_download',
+    ),
+    path(
+        'documents/<int:pk>/delete/',
+        views.delete_document_view,
+        name='document_delete',
     ),
     path('glossary/', views.glossary_list_view, name='glossary_list'),
     path('faq/', views.faq_list_view, name='faq_list'),
