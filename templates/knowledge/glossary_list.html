@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Глоссарий терминов — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Глоссарий терминов управления данными</h1>
+    <p class="section-lead">
+        Справочник ключевых понятий и аббревиатур, используемых в проектах
+        ООО «Дата Интегрейшн Софтвер» по базам данных, ETL, DWH и MDM.
+    </p>
+
+    <form method="get" action="{% url 'knowledge:glossary_list' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск термина или определения</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Например: ETL, репликация, DWH..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_category">Категория</label>
+            <select id="id_category" name="category" class="form-control">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                    <option
+                        value="{{ cat.slug }}"
+                        {% if selected_category == cat.slug %}selected{% endif %}
+                    >
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{% url 'knowledge:glossary_list' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+
+    {% if letters %}
+        <div class="alphabet-bar" aria-label="Алфавитный указатель">
+            <a
+                href="{% url 'knowledge:glossary_list' %}"
+                class="alphabet-link {% if not selected_letter %}active{% endif %}"
+            >
+                Все
+            </a>
+            {% for char in letters %}
+                <a
+                    href="{% url 'knowledge:glossary_list' %}?letter={{ char|urlencode }}"
+                    class="alphabet-link {% if selected_letter == char %}active{% endif %}"
+                >
+                    {{ char }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="card">
+    {% if terms %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Термин</th>
+                        <th>Аббревиатура</th>
+                        <th>Категория</th>
+                        <th>Определение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in terms %}
+                        <tr>
+                            <td><strong>{{ item.term }}</strong></td>
+                            <td>
+                                {% if item.abbreviation %}
+                                    <span class="badge badge-info">{{ item.abbreviation }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.category %}
+                                    {{ item.category.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ item.definition }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">
+            Термины по заданному фильтру не найдены.
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -287,3 +287,39 @@ def document_download_view(request, pk):
         as_attachment=True,
         filename=filename,
     )
+
+
+def glossary_list_view(request):
+    """Глоссарий терминов управления данными с поиском и алфавитом."""
+    query = request.GET.get('q', '').strip()
+    letter = request.GET.get('letter', '').strip()
+    category_slug = request.GET.get('category', '').strip()
+
+    all_terms = GlossaryTerm.objects.values_list('term', flat=True)
+    letters = sorted({item[0].upper() for item in all_terms if item})
+
+    terms_qs = GlossaryTerm.objects.select_related('category').all()
+    if query:
+        terms_qs = terms_qs.filter(
+            Q(term__icontains=query)
+            | Q(abbreviation__icontains=query)
+            | Q(definition__icontains=query),
+        )
+    if letter:
+        terms_qs = terms_qs.filter(
+            Q(term__istartswith=letter)
+            | Q(abbreviation__istartswith=letter),
+        )
+    if category_slug:
+        terms_qs = terms_qs.filter(category__slug=category_slug)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Глоссарий', None)),
+        'terms': terms_qs,
+        'letters': letters,
+        'categories': Category.objects.all(),
+        'selected_query': query,
+        'selected_letter': letter.upper() if letter else '',
+        'selected_category': category_slug,
+    }
+    return render(request, 'knowledge/glossary_list.html', context)

@@ -103,7 +103,12 @@
                 >
                     Документация
                 </a>
-                <a href="/glossary/" class="top-nav-link">Глоссарий</a>
+                <a
+                    href="{% url 'knowledge:glossary_list' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'glossary_list' %}active{% endif %}"
+                >
+                    Глоссарий
+                </a>
                 <a href="/faq/" class="top-nav-link">FAQ</a>
                 <a
                     href="{% url 'core:about' %}"
@@ -169,7 +174,14 @@
                             Документы и регламенты
                         </a>
                     </li>
-                    <li><a href="/glossary/">Глоссарий терминов</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:glossary_list' %}"
+                            class="{% if request.resolver_match.url_name == 'glossary_list' %}active{% endif %}"
+                        >
+                            Глоссарий терминов
+                        </a>
+                    </li>
                     <li><a href="/faq/">Вопросы и ответы</a></li>
                     <li><a href="/search/">Расширенный поиск</a></li>
                     <li>

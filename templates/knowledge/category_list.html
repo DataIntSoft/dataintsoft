@@ -50,7 +50,7 @@
                         Открыть статьи раздела
                     </a>
                     {% if cat.terms_count %}
-                        <a href="/glossary/" class="btn btn-secondary btn-sm">
+                        <a href="{% url 'knowledge:glossary_list' %}?category={{ cat.slug }}" class="btn btn-secondary btn-sm">
                             Глоссарий
                         </a>
                     {% endif %}

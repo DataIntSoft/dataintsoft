@@ -20,4 +20,5 @@ urlpatterns = [
         views.document_download_view,
         name='document_download',
     ),
+    path('glossary/', views.glossary_list_view, name='glossary_list'),
 ]
