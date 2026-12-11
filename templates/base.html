@@ -54,13 +54,13 @@
                             Админ-панель
                         </a>
                     {% endif %}
-                    <form action="/logout/" method="post" class="inline-form">
+                    <form action="{% url 'users:logout' %}" method="post" class="inline-form">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
                     </form>
                 {% else %}
-                    <a href="/login/" class="btn btn-outline btn-sm">Войти</a>
-                    <a href="/register/" class="btn btn-primary btn-sm">Регистрация</a>
+                    <a href="{% url 'users:login' %}" class="btn btn-outline btn-sm">Войти</a>
+                    <a href="{% url 'users:register' %}" class="btn btn-primary btn-sm">Регистрация</a>
                 {% endif %}
             </div>
         </div>

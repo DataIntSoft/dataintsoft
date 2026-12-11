@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1 class="page-title">Регистрация пользователя</h1>
+    <p class="section-lead">
+        Создайте учётную запись для работы с материалами базы знаний,
+        закладками и обращениями в поддержку.
+    </p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="flash-message flash-error" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    {{ form.username.label }} *
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="field-errors">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">
+                    {{ form.email.label }} *
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="field-errors">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">
+                    {{ form.last_name.label }} *
+                </label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <div class="field-errors">{{ form.last_name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">
+                    {{ form.first_name.label }} *
+                </label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <div class="field-errors">{{ form.first_name.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.department.id_for_label }}">
+                    {{ form.department.label }}
+                </label>
+                {{ form.department }}
+                {% if form.department.errors %}
+                    <div class="field-errors">{{ form.department.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.position.id_for_label }}">
+                    {{ form.position.label }}
+                </label>
+                {{ form.position }}
+                {% if form.position.errors %}
+                    <div class="field-errors">{{ form.position.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">
+                {{ form.phone.label }}
+            </label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+                <div class="field-errors">{{ form.phone.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">
+                    {{ form.password1.label }} *
+                </label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <div class="field-errors">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">
+                    {{ form.password2.label }} *
+                </label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <div class="field-errors">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            <a href="{% url 'users:login' %}" class="btn btn-secondary">
+                Уже есть аккаунт
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

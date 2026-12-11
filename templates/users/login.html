@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход в систему — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1 class="page-title">Вход в информационный сервис</h1>
+    <p class="section-lead">
+        Введите учётные данные для доступа к внутренним материалам и личному
+        кабинету.
+    </p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="flash-message flash-error" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">
+                {{ form.username.label }}
+            </label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="field-errors">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">
+                {{ form.password.label }}
+            </label>
+            {{ form.password }}
+            {% if form.password.errors %}
+                <div class="field-errors">{{ form.password.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Войти</button>
+            <a href="{% url 'users:register' %}" class="btn btn-secondary">
+                Регистрация
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}
