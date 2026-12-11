@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Отраслевые решения — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Отраслевые решения и кейсы</h1>
+    <p class="section-lead">
+        Практические наработки, архитектура баз данных и программные
+        комплексы для ключевых отраслей клиентов компании: ретейла,
+        банковского сектора, финансов и медицины.
+    </p>
+
+    <div class="btn-group">
+        <a
+            href="{% url 'knowledge:industry_list' %}"
+            class="btn btn-sm {% if not selected_industry %}btn-primary{% else %}btn-secondary{% endif %}"
+        >
+            Все отрасли
+        </a>
+        {% for ind in all_industries %}
+            <a
+                href="{% url 'knowledge:industry_list' %}?industry={{ ind.slug }}"
+                class="btn btn-sm {% if selected_industry.slug == ind.slug %}btn-primary{% else %}btn-secondary{% endif %}"
+            >
+                {{ ind.name }} ({{ ind.articles_count }})
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="grid-2">
+    {% for ind in industries %}
+        <article class="card">
+            <div class="article-card-header">
+                <h2 class="article-card-title">{{ ind.name }}</h2>
+                <span class="badge badge-info">Материалов: {{ ind.articles_count }}</span>
+            </div>
+            <p class="article-card-summary">
+                {{ ind.description|default:"База знаний и решения для отрасли." }}
+            </p>
+
+            {% if ind.products.all %}
+                <p><strong>Применяемые решения:</strong></p>
+                <div class="tag-list">
+                    {% for prod in ind.products.all %}
+                        <span class="badge {% if prod.product_type == 'own' %}badge-success{% endif %}">
+                            {{ prod.name }}
+                        </span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="article-meta">
+                <a
+                    href="{% url 'knowledge:article_list' %}?industry={{ ind.slug }}"
+                    class="btn btn-primary btn-sm"
+                >
+                    Статьи отрасли
+                </a>
+                <a
+                    href="/products/?industry={{ ind.slug }}"
+                    class="btn btn-secondary btn-sm"
+                >
+                    ПО для отрасли
+                </a>
+            </div>
+        </article>
+    {% endfor %}
+</div>
+
+<section class="card">
+    <h2 class="section-title">
+        {% if selected_industry %}
+            Материалы по отрасли «{{ selected_industry.name }}»
+        {% else %}
+            Актуальные отраслевые публикации
+        {% endif %}
+    </h2>
+
+    {% if industry_articles %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Материал</th>
+                        <th>Отрасль</th>
+                        <th>Категория</th>
+                        <th>Продукт</th>
+                        <th>Обновлено</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in industry_articles %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'knowledge:article_detail' article.slug %}">
+                                    {{ article.title }}
+                                </a>
+                            </td>
+                            <td>{{ article.industry.name|default:"—" }}</td>
+                            <td>{{ article.category.name }}</td>
+                            <td>{{ article.product.name|default:"—" }}</td>
+                            <td>{{ article.updated_at|date:"d.m.Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">Для выбранной отрасли публикации пока не добавлены.</p>
+    {% endif %}
+</section>
+{% endblock %}

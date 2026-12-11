@@ -117,3 +117,41 @@ def category_list_view(request):
         'categories': categories,
     }
     return render(request, 'knowledge/category_list.html', context)
+
+
+def industry_list_view(request):
+    """Страница отраслевых решений (ретейл, банки, финансы, медицина)."""
+    selected_slug = request.GET.get('industry', '').strip()
+    accessible = get_accessible_articles(request.user)
+
+    article_counts = dict(
+        accessible.values_list('industry_id').annotate(total=Count('id')),
+    )
+
+    industries = list(Industry.objects.prefetch_related('products').all())
+    selected_industry = None
+    for ind in industries:
+        ind.articles_count = article_counts.get(ind.id, 0)
+        if selected_slug and ind.slug == selected_slug:
+            selected_industry = ind
+
+    if selected_industry:
+        industry_articles = accessible.filter(industry=selected_industry)
+        breadcrumbs = build_breadcrumbs(
+            ('Отраслевые решения', '/industries/'),
+            (selected_industry.name, None),
+        )
+        visible_industries = [selected_industry]
+    else:
+        industry_articles = accessible.filter(industry__isnull=False)[:6]
+        breadcrumbs = build_breadcrumbs(('Отраслевые решения', None))
+        visible_industries = industries
+
+    context = {
+        'breadcrumbs': breadcrumbs,
+        'all_industries': industries,
+        'industries': visible_industries,
+        'selected_industry': selected_industry,
+        'industry_articles': industry_articles,
+    }
+    return render(request, 'knowledge/industry_list.html', context)

@@ -12,4 +12,5 @@ urlpatterns = [
         name='article_detail',
     ),
     path('categories/', views.category_list_view, name='category_list'),
+    path('industries/', views.industry_list_view, name='industry_list'),
 ]

@@ -85,7 +85,12 @@
                 >
                     Категории
                 </a>
-                <a href="/industries/" class="top-nav-link">Отрасли</a>
+                <a
+                    href="{% url 'knowledge:industry_list' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'industry_list' %}active{% endif %}"
+                >
+                    Отрасли
+                </a>
                 <a href="/products/" class="top-nav-link">Программные продукты</a>
                 <a href="/documents/" class="top-nav-link">Документация</a>
                 <a href="/glossary/" class="top-nav-link">Глоссарий</a>
@@ -130,7 +135,14 @@
                             Направления и категории
                         </a>
                     </li>
-                    <li><a href="/industries/">Отраслевые решения</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:industry_list' %}"
+                            class="{% if request.resolver_match.url_name == 'industry_list' %}active{% endif %}"
+                        >
+                            Отраслевые решения
+                        </a>
+                    </li>
                     <li><a href="/products/">Реестр ПО</a></li>
                     <li><a href="/documents/">Документы и регламенты</a></li>
                     <li><a href="/glossary/">Глоссарий терминов</a></li>
@@ -185,10 +197,10 @@
             <div class="footer-col">
                 <strong>Отрасли</strong>
                 <ul class="footer-links">
-                    <li><a href="/industries/">Ретейл</a></li>
-                    <li><a href="/industries/">Банковский сектор</a></li>
-                    <li><a href="/industries/">Финансы</a></li>
-                    <li><a href="/industries/">Медицина</a></li>
+                    <li><a href="{% url 'knowledge:industry_list' %}?industry=retail">Ретейл</a></li>
+                    <li><a href="{% url 'knowledge:industry_list' %}?industry=banking">Банковский сектор</a></li>
+                    <li><a href="{% url 'knowledge:industry_list' %}?industry=finance">Финансы</a></li>
+                    <li><a href="{% url 'knowledge:industry_list' %}?industry=medicine">Медицина</a></li>
                 </ul>
             </div>
             <div class="footer-col">
