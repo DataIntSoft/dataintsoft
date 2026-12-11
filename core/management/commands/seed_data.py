@@ -1,3 +1,4 @@
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
@@ -5,6 +6,7 @@ from core.models import AuditLog, FeedbackMessage, Notification
 from knowledge.models import (
     Article,
     ArticleVersion,
+    Attachment,
     Bookmark,
     Category,
     Comment,
@@ -732,6 +734,50 @@ class Command(BaseCommand):
 
     def _create_core_records(self, users, articles):
         if articles:
+            sample_docs = [
+                (
+                    'Чек-лист индексов PostgreSQL для ретейла',
+                    'postgres_retail_indexes.sql',
+                    articles[0],
+                    users[User.ROLE_EXPERT],
+                    '-- Пример частичного индекса для активных остатков\n'
+                    'CREATE INDEX CONCURRENTLY idx_stock_active_sku\n'
+                    'ON retail_stock (store_id, sku_id)\n'
+                    'WHERE is_active = true;\n',
+                ),
+                (
+                    'Спецификация слоёв ETL в DIS DataHub Core',
+                    'dis_datahub_etl_spec.txt',
+                    articles[1],
+                    users[User.ROLE_EXPERT],
+                    'Слой 1: Staging (сырые данные с меткой загрузки).\n'
+                    'Слой 2: Core (нормализованные таблицы и дедупликация).\n'
+                    'Слой 3: Data Marts (отраслевые витрины отчётности).\n',
+                ),
+                (
+                    'Шаблон правил проверки качества данных',
+                    'quality_rules_template.csv',
+                    None,
+                    users[User.ROLE_ADMIN],
+                    'rule_code;entity;check_type;severity\n'
+                    'DQ_001;client_profile;not_null_inn;high\n'
+                    'DQ_002;retail_receipt;positive_total;medium\n',
+                ),
+            ]
+            for title, filename, article_obj, owner, content in sample_docs:
+                if not Attachment.objects.filter(title=title).exists():
+                    att = Attachment(
+                        title=title,
+                        article=article_obj,
+                        uploaded_by=owner,
+                        is_public=True,
+                    )
+                    att.file.save(
+                        filename,
+                        ContentFile(content.encode('utf-8')),
+                        save=True,
+                    )
+
             Comment.objects.get_or_create(
                 article=articles[0],
                 author=users[User.ROLE_EMPLOYEE],

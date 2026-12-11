@@ -97,7 +97,12 @@
                 >
                     Программные продукты
                 </a>
-                <a href="/documents/" class="top-nav-link">Документация</a>
+                <a
+                    href="{% url 'knowledge:document_list' %}"
+                    class="top-nav-link {% if request.resolver_match.url_name == 'document_list' %}active{% endif %}"
+                >
+                    Документация
+                </a>
                 <a href="/glossary/" class="top-nav-link">Глоссарий</a>
                 <a href="/faq/" class="top-nav-link">FAQ</a>
                 <a
@@ -156,7 +161,14 @@
                             Реестр ПО
                         </a>
                     </li>
-                    <li><a href="/documents/">Документы и регламенты</a></li>
+                    <li>
+                        <a
+                            href="{% url 'knowledge:document_list' %}"
+                            class="{% if request.resolver_match.url_name == 'document_list' %}active{% endif %}"
+                        >
+                            Документы и регламенты
+                        </a>
+                    </li>
                     <li><a href="/glossary/">Глоссарий терминов</a></li>
                     <li><a href="/faq/">Вопросы и ответы</a></li>
                     <li><a href="/search/">Расширенный поиск</a></li>

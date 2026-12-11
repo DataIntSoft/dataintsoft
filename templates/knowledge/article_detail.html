@@ -103,7 +103,10 @@
                             <td>{{ item.get_readable_size }}</td>
                             <td>{{ item.downloads_count }}</td>
                             <td>
-                                <a href="{{ item.file.url }}" class="btn btn-primary btn-sm" download>
+                                <a
+                                    href="{% url 'knowledge:document_download' item.pk %}"
+                                    class="btn btn-primary btn-sm"
+                                >
                                     Скачать
                                 </a>
                             </td>

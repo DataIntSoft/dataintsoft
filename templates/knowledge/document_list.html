@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Документация и файлы — ООО «Дата Интегрейшн Софтвер»{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">Библиотека документации и регламентов</h1>
+    <p class="section-lead">
+        Технические регламенты, SQL-шаблоны, спецификации конвейеров загрузки
+        данных и сопроводительные файлы к статьям базы знаний.
+    </p>
+
+    <form method="get" action="{% url 'knowledge:document_list' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по названию файла или статьи</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Например: SQL, DataHub, регламент..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_ext">Тип файла</label>
+            <select id="id_ext" name="ext" class="form-control">
+                <option value="">Все форматы</option>
+                {% for item_ext in available_exts %}
+                    <option
+                        value="{{ item_ext }}"
+                        {% if selected_ext == item_ext %}selected{% endif %}
+                    >
+                        .{{ item_ext|upper }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Фильтровать</button>
+            <a href="{% url 'knowledge:document_list' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if documents %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Документ</th>
+                        <th>Связанная статья</th>
+                        <th>Формат</th>
+                        <th>Размер</th>
+                        <th>Автор</th>
+                        <th>Скачиваний</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                        <tr>
+                            <td><strong>{{ doc.title }}</strong></td>
+                            <td>
+                                {% if doc.article %}
+                                    <a href="{% url 'knowledge:article_detail' doc.article.slug %}">
+                                        {{ doc.article.title }}
+                                    </a>
+                                {% else %}
+                                    Общий ресурс
+                                {% endif %}
+                            </td>
+                            <td><span class="badge">{{ doc.file_ext|upper }}</span></td>
+                            <td>{{ doc.get_readable_size }}</td>
+                            <td>
+                                {% if doc.uploaded_by %}
+                                    {{ doc.uploaded_by.get_display_name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ doc.downloads_count }}</td>
+                            <td>
+                                <a
+                                    href="{% url 'knowledge:document_download' doc.pk %}"
+                                    class="btn btn-primary btn-sm"
+                                >
+                                    Скачать
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">
+            Документы по указанным параметрам не найдены.
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

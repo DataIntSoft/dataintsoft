@@ -1,6 +1,6 @@
 from django.db.models import Q
 
-from .models import Article
+from .models import Article, Attachment
 
 
 def get_accessible_articles(user):
@@ -42,3 +42,49 @@ def filter_articles(queryset, query='', category='', industry='', tag=''):
     if tag:
         queryset = queryset.filter(tags__slug=tag)
     return queryset.distinct()
+
+
+def get_accessible_attachments(user):
+    """Возвращает файлы, доступные пользователю в библиотеке документов."""
+    queryset = Attachment.objects.select_related('article', 'uploaded_by')
+
+    if user and user.is_authenticated:
+        if user.is_admin_role:
+            return queryset
+        if user.is_client_role:
+            return queryset.filter(
+                Q(uploaded_by=user)
+                | (
+                    Q(is_public=True)
+                    & (
+                        Q(article__isnull=True)
+                        | Q(
+                            article__status=Article.STATUS_PUBLISHED,
+                            article__access_level__in=(
+                                Article.ACCESS_PUBLIC,
+                                Article.ACCESS_CLIENT,
+                            ),
+                        )
+                    )
+                ),
+            ).distinct()
+        return queryset.filter(
+            Q(uploaded_by=user)
+            | (
+                Q(is_public=True)
+                & (
+                    Q(article__isnull=True)
+                    | Q(article__status=Article.STATUS_PUBLISHED)
+                )
+            ),
+        ).distinct()
+
+    return queryset.filter(
+        is_public=True,
+    ).filter(
+        Q(article__isnull=True)
+        | Q(
+            article__status=Article.STATUS_PUBLISHED,
+            article__access_level=Article.ACCESS_PUBLIC,
+        ),
+    ).distinct()

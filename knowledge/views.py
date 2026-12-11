@@ -1,19 +1,28 @@
+import os
+
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
-from django.shortcuts import get_object_or_404, render
+from django.http import FileResponse
+from django.shortcuts import get_object_or_404, redirect, render
 
 from core.breadcrumbs import build_breadcrumbs
 
 from .models import (
     Article,
+    Attachment,
     Category,
     GlossaryTerm,
     Industry,
     SoftwareProduct,
     Tag,
 )
-from .services import filter_articles, get_accessible_articles
+from .services import (
+    filter_articles,
+    get_accessible_articles,
+    get_accessible_attachments,
+)
 
 
 def article_list_view(request):
@@ -209,3 +218,72 @@ def product_list_view(request):
         'selected_status': status,
     }
     return render(request, 'knowledge/product_list.html', context)
+
+
+def document_list_view(request):
+    """Публичная библиотека документации и файлов с фильтрацией."""
+    query = request.GET.get('q', '').strip()
+    ext = request.GET.get('ext', '').strip().lower()
+
+    docs_qs = get_accessible_attachments(request.user)
+    if query:
+        docs_qs = docs_qs.filter(
+            Q(title__icontains=query) | Q(article__title__icontains=query),
+        )
+    if ext:
+        docs_qs = docs_qs.filter(file_ext=ext)
+
+    available_exts = (
+        get_accessible_attachments(request.user)
+        .exclude(file_ext='')
+        .values_list('file_ext', flat=True)
+        .distinct()
+        .order_by('file_ext')
+    )
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(('Документация', None)),
+        'documents': docs_qs,
+        'available_exts': available_exts,
+        'selected_query': query,
+        'selected_ext': ext,
+    }
+    return render(request, 'knowledge/document_list.html', context)
+
+
+def document_download_view(request, pk):
+    """Скачивание файла с проверкой доступа и учётом количества загрузок."""
+    attachment = get_object_or_404(
+        Attachment.objects.select_related('article'),
+        pk=pk,
+    )
+
+    if attachment.article and not attachment.article.is_accessible_by(
+        request.user,
+    ):
+        raise PermissionDenied('Нет прав на скачивание этого файла.')
+
+    if not attachment.is_public:
+        is_owner = (
+            request.user.is_authenticated
+            and attachment.uploaded_by_id == request.user.id
+        )
+        is_admin = request.user.is_authenticated and request.user.is_admin_role
+        if not (is_owner or is_admin):
+            raise PermissionDenied('Файл доступен только владельцу и админу.')
+
+    if not attachment.file or not attachment.file.storage.exists(
+        attachment.file.name,
+    ):
+        messages.error(request, 'Файл не найден в хранилище.')
+        return redirect('knowledge:document_list')
+
+    Attachment.objects.filter(pk=attachment.pk).update(
+        downloads_count=F('downloads_count') + 1,
+    )
+    filename = os.path.basename(attachment.file.name)
+    return FileResponse(
+        attachment.file.open('rb'),
+        as_attachment=True,
+        filename=filename,
+    )

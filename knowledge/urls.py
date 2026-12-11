@@ -14,4 +14,10 @@ urlpatterns = [
     path('categories/', views.category_list_view, name='category_list'),
     path('industries/', views.industry_list_view, name='industry_list'),
     path('products/', views.product_list_view, name='product_list'),
+    path('documents/', views.document_list_view, name='document_list'),
+    path(
+        'documents/<int:pk>/download/',
+        views.document_download_view,
+        name='document_download',
+    ),
 ]
