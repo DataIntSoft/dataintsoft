@@ -11,9 +11,9 @@
         разработки ПО, баз данных и управления данными.
     </p>
     <div class="btn-group">
-        <a href="/knowledge/" class="btn btn-primary">Перейти в базу знаний</a>
-        <a href="/products/" class="btn btn-secondary">Реестр программных продуктов</a>
-        <a href="/feedback/" class="btn btn-secondary">Задать вопрос</a>
+        <a href="{% url 'knowledge:article_list' %}" class="btn btn-primary">Перейти в базу знаний</a>
+        <a href="{% url 'knowledge:product_list' %}" class="btn btn-secondary">Реестр программных продуктов</a>
+        <a href="{% url 'core:feedback' %}" class="btn btn-secondary">Задать вопрос</a>
     </div>
 </section>
 
@@ -45,9 +45,28 @@
         {% endfor %}
     </div>
     <div class="section-footer">
-        <a href="/industries/" class="btn btn-primary btn-sm">Все отраслевые материалы</a>
+        <a href="{% url 'knowledge:industry_list' %}" class="btn btn-primary btn-sm">Все отраслевые материалы</a>
     </div>
 </section>
+
+{% if featured_articles %}
+<section class="card">
+    <h2 class="section-title">Рекомендуемые материалы базы знаний</h2>
+    <div class="grid-3">
+        {% for article in featured_articles %}
+            <article class="feature-card">
+                <span class="badge badge-info">{{ article.category.name }}</span>
+                <h3>
+                    <a href="{% url 'knowledge:article_detail' article.slug %}">
+                        {{ article.title }}
+                    </a>
+                </h3>
+                <p>{{ article.summary }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <section class="card">
     <h2 class="section-title">Возможности платформы</h2>

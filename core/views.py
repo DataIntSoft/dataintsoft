@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
+from knowledge.services import get_accessible_articles
+
 from .breadcrumbs import build_breadcrumbs
 from .forms import FeedbackForm
 from .models import AuditLog
@@ -68,10 +70,15 @@ def home_view(request):
         },
     ]
 
+    featured_articles = get_accessible_articles(request.user).filter(
+        is_featured=True,
+    )[:3]
+
     context = {
         'breadcrumbs': build_breadcrumbs(),
         'directions': directions,
         'industries': industries,
+        'featured_articles': featured_articles,
     }
     return render(request, 'core/home.html', context)
 
