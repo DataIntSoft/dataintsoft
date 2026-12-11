@@ -156,18 +156,60 @@
     {% endif %}
 </section>
 
-<section class="card">
+<section class="card" id="comments">
     <h2 class="section-title">Комментарии ({{ comments|length }})</h2>
+
+    {% if user.is_authenticated %}
+        <form
+            method="post"
+            action="{% url 'knowledge:add_comment' article.slug %}"
+            class="comment-form"
+        >
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ comment_form.text.id_for_label }}">
+                    Оставить комментарий
+                </label>
+                {{ comment_form.text }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">
+                Отправить комментарий
+            </button>
+        </form>
+    {% else %}
+        <p class="help-text">
+            Чтобы оставить комментарий,
+            <a href="{% url 'users:login' %}?next={{ request.path }}">войдите в систему</a>.
+        </p>
+    {% endif %}
+
     {% if comments %}
         <div class="comments-list">
             {% for comment in comments %}
                 <div class="comment-item">
                     <div class="comment-header">
                         <strong>{{ comment.author.get_display_name }}</strong>
+                        {% if comment.author.position %}
+                            <span class="article-views">{{ comment.author.position }}</span>
+                        {% endif %}
                         <span class="badge">{{ comment.author.get_role_display }}</span>
                         <span class="article-views">
                             {{ comment.created_at|date:"d.m.Y H:i" }}
                         </span>
+                        {% if user.is_authenticated %}
+                            {% if user == comment.author or user.is_admin_role %}
+                                <form
+                                    method="post"
+                                    action="{% url 'knowledge:delete_comment' comment.pk %}"
+                                    class="inline-form comment-delete-form"
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                        Удалить
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
                     </div>
                     <p class="comment-body">{{ comment.text|linebreaksbr }}</p>
                 </div>

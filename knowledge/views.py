@@ -2,18 +2,23 @@ import os
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
+from core.models import AuditLog, Notification
 
+from .forms import CommentForm
 from .models import (
     Article,
     Attachment,
     Category,
+    Comment,
     FAQItem,
     GlossaryTerm,
     Industry,
@@ -121,9 +126,81 @@ def article_detail_view(request, slug):
         'article': article,
         'is_bookmarked': is_bookmarked,
         'comments': comments,
+        'comment_form': CommentForm(),
         'related_articles': related_articles,
     }
     return render(request, 'knowledge/article_detail.html', context)
+
+
+@login_required
+@require_POST
+def add_comment_view(request, slug):
+    """Добавление комментария к статье базы знаний."""
+    article = get_object_or_404(Article, slug=slug)
+    if not article.is_accessible_by(request.user):
+        raise PermissionDenied('Нет прав на комментирование этой статьи.')
+
+    form = CommentForm(request.POST)
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.article = article
+        comment.author = request.user
+        comment.save()
+
+        if article.author_id != request.user.id:
+            Notification.objects.create(
+                recipient=article.author,
+                sender=request.user,
+                title=f'Новый комментарий к статье «{article.title}»',
+                message=(
+                    f'{request.user.get_display_name()} оставил(а) '
+                    f'комментарий: {comment.text[:120]}'
+                ),
+                level=Notification.LEVEL_INFO,
+                link=f'/knowledge/{article.slug}/',
+            )
+
+        AuditLog.record(
+            request=request,
+            action='Добавлен комментарий',
+            object_type='Comment',
+            object_repr=article.title,
+        )
+        messages.success(request, 'Комментарий успешно добавлен.')
+    else:
+        messages.error(
+            request,
+            'Комментарий должен содержать не менее 3 символов.',
+        )
+
+    return redirect('knowledge:article_detail', slug=article.slug)
+
+
+@login_required
+@require_POST
+def delete_comment_view(request, pk):
+    """Удаление комментария его автором или администратором."""
+    comment = get_object_or_404(
+        Comment.objects.select_related('article'),
+        pk=pk,
+    )
+    if not (
+        request.user.is_admin_role or comment.author_id == request.user.id
+    ):
+        raise PermissionDenied('Вы не можете удалить чужой комментарий.')
+
+    article_slug = comment.article.slug
+    article_title = comment.article.title
+    comment.delete()
+
+    AuditLog.record(
+        request=request,
+        action='Удалён комментарий',
+        object_type='Comment',
+        object_repr=article_title,
+    )
+    messages.info(request, 'Комментарий удалён.')
+    return redirect('knowledge:article_detail', slug=article_slug)
 
 
 def category_list_view(request):

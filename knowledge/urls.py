@@ -11,6 +11,16 @@ urlpatterns = [
         views.article_detail_view,
         name='article_detail',
     ),
+    path(
+        'knowledge/<slug:slug>/comment/',
+        views.add_comment_view,
+        name='add_comment',
+    ),
+    path(
+        'comments/<int:pk>/delete/',
+        views.delete_comment_view,
+        name='delete_comment',
+    ),
     path('categories/', views.category_list_view, name='category_list'),
     path('industries/', views.industry_list_view, name='industry_list'),
     path('products/', views.product_list_view, name='product_list'),

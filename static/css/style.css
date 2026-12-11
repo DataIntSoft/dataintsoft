@@ -615,6 +615,14 @@ a:hover {
     margin: 0;
 }
 
+.comment-form {
+    margin-bottom: 16px;
+}
+
+.comment-delete-form {
+    margin-left: auto;
+}
+
 /* Glossary alphabet */
 .alphabet-bar {
     display: flex;
