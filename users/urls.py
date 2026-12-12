@@ -34,4 +34,10 @@ urlpatterns = [
         views.cabinet_notifications_view,
         name='cabinet_notifications',
     ),
+    path('cabinet/files/', views.cabinet_files_view, name='cabinet_files'),
+    path(
+        'cabinet/activity/',
+        views.cabinet_activity_view,
+        name='cabinet_activity',
+    ),
 ]

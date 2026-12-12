@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои файлы — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    <h1 class="page-title">Мои загруженные файлы</h1>
+    <p class="section-lead">
+        Управление документами, загруженными с вашего компьютера, и быстрая
+        загрузка новых материалов.
+    </p>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">{{ form.title.label }} *</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="field-errors">{{ form.title.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.article.id_for_label }}">{{ form.article.label }}</label>
+                {{ form.article }}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.file.id_for_label }}">{{ form.file.label }} *</label>
+                {{ form.file }}
+                {% if form.file.errors %}
+                    <div class="field-errors">{{ form.file.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label>{{ form.is_public.label }}</label>
+                <div>{{ form.is_public }} Опубликовать в общей библиотеке</div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Загрузить файл</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Список моих файлов</h2>
+
+    <form method="get" action="{% url 'users:cabinet_files' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Название файла или статьи..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_ext">Формат</label>
+            <select id="id_ext" name="ext" class="form-control">
+                <option value="">Все форматы</option>
+                {% for item_ext in available_exts %}
+                    <option
+                        value="{{ item_ext }}"
+                        {% if selected_ext == item_ext %}selected{% endif %}
+                    >
+                        .{{ item_ext|upper }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Применить</button>
+            <a href="{% url 'users:cabinet_files' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+
+    {% if files %}
+        <div class="table-wrapper section-footer">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Документ</th>
+                        <th>Статья</th>
+                        <th>Формат</th>
+                        <th>Размер</th>
+                        <th>Доступ</th>
+                        <th>Скачиваний</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in files %}
+                        <tr>
+                            <td><strong>{{ item.title }}</strong></td>
+                            <td>
+                                {% if item.article %}
+                                    <a href="{% url 'knowledge:article_detail' item.article.slug %}">
+                                        {{ item.article.title }}
+                                    </a>
+                                {% else %}
+                                    Общий ресурс
+                                {% endif %}
+                            </td>
+                            <td><span class="badge">{{ item.file_ext|upper }}</span></td>
+                            <td>{{ item.get_readable_size }}</td>
+                            <td>
+                                {% if item.is_public %}
+                                    <span class="badge badge-success">Публичный</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Личный</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.downloads_count }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a
+                                        href="{% url 'knowledge:document_download' item.pk %}"
+                                        class="btn btn-primary btn-sm"
+                                    >
+                                        Скачать
+                                    </a>
+                                    <form
+                                        method="post"
+                                        action="{% url 'knowledge:document_delete' item.pk %}"
+                                        class="inline-form"
+                                    >
+                                        {% csrf_token %}
+                                        <input
+                                            type="hidden"
+                                            name="next"
+                                            value="{% url 'users:cabinet_files' %}"
+                                        >
+                                        <button type="submit" class="btn btn-secondary btn-sm">
+                                            Удалить
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state section-footer">У вас пока нет загруженных файлов.</p>
+    {% endif %}
+</section>
+{% endblock %}

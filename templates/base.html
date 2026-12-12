@@ -278,7 +278,22 @@
                                 {% endif %}
                             </a>
                         </li>
-                        <li><a href="/cabinet/files/">Мои файлы</a></li>
+                        <li>
+                            <a
+                                href="{% url 'users:cabinet_files' %}"
+                                class="{% if request.resolver_match.url_name == 'cabinet_files' %}active{% endif %}"
+                            >
+                                Мои файлы
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="{% url 'users:cabinet_activity' %}"
+                                class="{% if request.resolver_match.url_name == 'cabinet_activity' %}active{% endif %}"
+                            >
+                                Активность
+                            </a>
+                        </li>
                         {% if user.is_admin_role %}
                             <li><a href="/admin-panel/">Панель администратора</a></li>
                         {% endif %}

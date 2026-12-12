@@ -28,13 +28,13 @@
         Уведомления{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
     </a>
     <a
-        href="/cabinet/files/"
+        href="{% url 'users:cabinet_files' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_files' %}active{% endif %}"
     >
         Мои файлы
     </a>
     <a
-        href="/cabinet/activity/"
+        href="{% url 'users:cabinet_activity' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_activity' %}active{% endif %}"
     >
         Активность

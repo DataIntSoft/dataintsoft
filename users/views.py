@@ -1,6 +1,7 @@
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,9 +10,13 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
-from knowledge.forms import ArticleForm
+from knowledge.forms import ArticleForm, AttachmentUploadForm
 from knowledge.models import Article, Attachment, Category, Industry
-from knowledge.services import generate_unique_slug, save_article_with_version
+from knowledge.services import (
+    generate_unique_slug,
+    get_accessible_articles,
+    save_article_with_version,
+)
 
 from .forms import (
     KnowledgeRequestForm,
@@ -433,3 +438,111 @@ def cabinet_notifications_view(request):
         'selected_status': status,
     }
     return render(request, 'users/cabinet_notifications.html', context)
+
+
+@login_required
+def cabinet_files_view(request):
+    """Загруженные пользователем файлы и форма загрузки в кабинете."""
+    articles_qs = get_accessible_articles(request.user)
+    if request.method == 'POST':
+        form = AttachmentUploadForm(
+            request.POST,
+            request.FILES,
+            articles_qs=articles_qs,
+        )
+        if form.is_valid():
+            attachment = form.save(commit=False)
+            attachment.uploaded_by = request.user
+            attachment.save()
+            AuditLog.record(
+                request=request,
+                action='Загружен файл из кабинета',
+                object_type='Attachment',
+                object_repr=attachment.title,
+            )
+            messages.success(
+                request,
+                f'Файл «{attachment.title}» успешно загружен.',
+            )
+            return redirect('users:cabinet_files')
+        messages.error(request, 'Проверьте параметры загружаемого файла.')
+    else:
+        form = AttachmentUploadForm(articles_qs=articles_qs)
+
+    query = request.GET.get('q', '').strip()
+    ext = request.GET.get('ext', '').strip().lower()
+
+    files_qs = request.user.uploaded_files.select_related('article').all()
+    if query:
+        files_qs = files_qs.filter(
+            Q(title__icontains=query) | Q(article__title__icontains=query),
+        )
+    if ext:
+        files_qs = files_qs.filter(file_ext=ext)
+
+    available_exts = (
+        request.user.uploaded_files.exclude(file_ext='')
+        .values_list('file_ext', flat=True)
+        .distinct()
+        .order_by('file_ext')
+    )
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Мои файлы', None),
+        ),
+        'form': form,
+        'files': files_qs,
+        'available_exts': available_exts,
+        'selected_query': query,
+        'selected_ext': ext,
+    }
+    return render(request, 'users/cabinet_files.html', context)
+
+
+@login_required
+def cabinet_activity_view(request):
+    """История действий пользователя, права роли и смена пароля."""
+    if request.method == 'POST':
+        password_form = PasswordChangeForm(request.user, request.POST)
+        if password_form.is_valid():
+            user = password_form.save()
+            update_session_auth_hash(request, user)
+            AuditLog.record(
+                request=request,
+                action='Изменён пароль',
+                object_type='User',
+                object_repr=user.username,
+            )
+            messages.success(request, 'Пароль успешно обновлён.')
+            return redirect('users:cabinet_activity')
+        messages.error(request, 'Не удалось изменить пароль. Проверьте поля.')
+    else:
+        password_form = PasswordChangeForm(request.user)
+
+    for field in password_form.fields.values():
+        field.widget.attrs.setdefault('class', 'form-control')
+
+    query = request.GET.get('q', '').strip()
+    logs_qs = request.user.audit_logs.all()
+    if query:
+        logs_qs = logs_qs.filter(
+            Q(action__icontains=query) | Q(object_repr__icontains=query),
+        )
+
+    comments = request.user.comments.select_related('article').order_by(
+        '-created_at',
+    )[:10]
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Активность и настройки', None),
+        ),
+        'password_form': password_form,
+        'logs': logs_qs[:40],
+        'comments': comments,
+        'selected_query': query,
+    }
+    return render(request, 'users/cabinet_activity.html', context)

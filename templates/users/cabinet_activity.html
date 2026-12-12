@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Активность и настройки — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    <h1 class="page-title">История активности и настройки</h1>
+    <p class="section-lead">
+        Сведения о правах вашей роли, журнал недавних действий в системе и
+        настройки безопасности учётной записи.
+    </p>
+
+    <div class="feature-card">
+        <h3>Права текущей роли: {{ user.get_role_display }}</h3>
+        <ul class="list-check">
+            {% if user.is_admin_role %}
+                <li>Полное управление базой знаний, пользователями, ролями и обращениями.</li>
+                <li>Массовые действия и доступ к панели администратора.</li>
+                <li>Публикация статей, загрузка файлов и экспорт отчётов в DOCX/XLSX.</li>
+            {% elif user.is_expert_role %}
+                <li>Доступ ко всем публичным, клиентским и внутренним материалам.</li>
+                <li>Создание, редактирование и версионирование статей, загрузка файлов.</li>
+                <li>Экспорт документации в DOCX/XLSX, комментарии и избранное.</li>
+            {% elif user.is_employee_role %}
+                <li>Доступ к публичным, клиентским и внутренним регламентам компании.</li>
+                <li>Отправка запросов на новые материалы, загрузка файлов, комментарии и закладки.</li>
+                <li>Выгрузка доступных отчётов и карточек материалов.</li>
+            {% else %}
+                <li>Доступ к публичным материалам и клиентским инструкциям по ПО.</li>
+                <li>Подача запросов и обращений в поддержку, загрузка файлов, избранное и комментарии.</li>
+                <li>Скачивание паспортов статей и документации.</li>
+            {% endif %}
+        </ul>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Журнал моих действий</h2>
+    <form method="get" action="{% url 'users:cabinet_activity' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Фильтр по действию или объекту</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Например: Вход, статья, загрузка..."
+            >
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{% url 'users:cabinet_activity' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+
+    {% if logs %}
+        <div class="table-wrapper section-footer">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Дата и время</th>
+                        <th>Действие</th>
+                        <th>Объект</th>
+                        <th>IP-адрес</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in logs %}
+                        <tr>
+                            <td>{{ item.created_at|date:"d.m.Y H:i" }}</td>
+                            <td><strong>{{ item.action }}</strong></td>
+                            <td>{{ item.object_repr|default:"—" }}</td>
+                            <td>{{ item.ip_address|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state section-footer">Записи активности не найдены.</p>
+    {% endif %}
+</section>
+
+{% if comments %}
+<section class="card">
+    <h2 class="section-title">Мои недавние комментарии</h2>
+    <ul class="list-check">
+        {% for comment in comments %}
+            <li>
+                <a href="{% url 'knowledge:article_detail' comment.article.slug %}">
+                    <strong>{{ comment.article.title }}</strong>
+                </a>
+                ({{ comment.created_at|date:"d.m.Y H:i" }}):
+                {{ comment.text|truncatechars:120 }}
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="card">
+    <h2 class="section-title">Смена пароля</h2>
+    <form method="post" action="{% url 'users:cabinet_activity' %}" novalidate>
+        {% csrf_token %}
+        {% for field in password_form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="field-errors">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-sm">Обновить пароль</button>
+    </form>
+</section>
+{% endblock %}
