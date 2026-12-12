@@ -253,7 +253,14 @@
                                 Мои материалы
                             </a>
                         </li>
-                        <li><a href="/cabinet/bookmarks/">Избранное</a></li>
+                        <li>
+                            <a
+                                href="{% url 'users:cabinet_bookmarks' %}"
+                                class="{% if request.resolver_match.url_name == 'cabinet_bookmarks' %}active{% endif %}"
+                            >
+                                Избранное
+                            </a>
+                        </li>
                         <li><a href="/cabinet/notifications/">Уведомления</a></li>
                         <li><a href="/cabinet/files/">Мои файлы</a></li>
                         {% if user.is_admin_role %}

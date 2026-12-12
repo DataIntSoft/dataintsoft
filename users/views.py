@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
 from knowledge.forms import ArticleForm
-from knowledge.models import Article, Attachment
+from knowledge.models import Article, Attachment, Bookmark, Category, Industry
 from knowledge.services import generate_unique_slug, save_article_with_version
 
 from .forms import (
@@ -282,6 +282,48 @@ def cabinet_article_edit_view(request, pk):
         raise PermissionDenied('Нет прав на редактирование этой статьи.')
     return _handle_article_form(request, article=article)
 
+
+@login_required
+def cabinet_bookmarks_view(request):
+    """Избранные статьи пользователя с поиском и фильтрацией."""
+    query = request.GET.get('q', '').strip()
+    category_slug = request.GET.get('category', '').strip()
+    industry_slug = request.GET.get('industry', '').strip()
+
+    bookmarks_qs = request.user.bookmarks.select_related(
+        'article__category',
+        'article__industry',
+        'article__author',
+    ).all()
+
+    if query:
+        bookmarks_qs = bookmarks_qs.filter(
+            Q(article__title__icontains=query)
+            | Q(article__summary__icontains=query),
+        )
+    if category_slug:
+        bookmarks_qs = bookmarks_qs.filter(
+            article__category__slug=category_slug,
+        )
+    if industry_slug:
+        bookmarks_qs = bookmarks_qs.filter(
+            article__industry__slug=industry_slug,
+        )
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Избранные материалы', None),
+        ),
+        'bookmarks': bookmarks_qs,
+        'categories': Category.objects.all(),
+        'industries': Industry.objects.all(),
+        'selected_query': query,
+        'selected_category': category_slug,
+        'selected_industry': industry_slug,
+    }
+    return render(request, 'users/cabinet_bookmarks.html', context)
+
     if request.method == 'POST':
         form = KnowledgeRequestForm(request.POST, request.FILES)
         if form.is_valid():
@@ -417,3 +459,45 @@ def cabinet_article_edit_view(request, pk):
     if not can_edit_article(request.user, article):
         raise PermissionDenied('Нет прав на редактирование этой статьи.')
     return _handle_article_form(request, article=article)
+
+
+@login_required
+def cabinet_bookmarks_view(request):
+    """Избранные статьи пользователя с поиском и фильтрацией."""
+    query = request.GET.get('q', '').strip()
+    category_slug = request.GET.get('category', '').strip()
+    industry_slug = request.GET.get('industry', '').strip()
+
+    bookmarks_qs = request.user.bookmarks.select_related(
+        'article__category',
+        'article__industry',
+        'article__author',
+    ).all()
+
+    if query:
+        bookmarks_qs = bookmarks_qs.filter(
+            Q(article__title__icontains=query)
+            | Q(article__summary__icontains=query),
+        )
+    if category_slug:
+        bookmarks_qs = bookmarks_qs.filter(
+            article__category__slug=category_slug,
+        )
+    if industry_slug:
+        bookmarks_qs = bookmarks_qs.filter(
+            article__industry__slug=industry_slug,
+        )
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Избранные материалы', None),
+        ),
+        'bookmarks': bookmarks_qs,
+        'categories': Category.objects.all(),
+        'industries': Industry.objects.all(),
+        'selected_query': query,
+        'selected_category': category_slug,
+        'selected_industry': industry_slug,
+    }
+    return render(request, 'users/cabinet_bookmarks.html', context)

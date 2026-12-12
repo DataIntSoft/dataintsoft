@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Избранные материалы — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    <h1 class="page-title">Избранные материалы</h1>
+    <p class="section-lead">
+        Сохранённые вами статьи и инструкции с быстрым переходом и фильтрацией
+        по категориям.
+    </p>
+
+    <form method="get" action="{% url 'users:cabinet_bookmarks' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по названию</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Ключевые слова..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_category">Категория</label>
+            <select id="id_category" name="category" class="form-control">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                    <option
+                        value="{{ cat.slug }}"
+                        {% if selected_category == cat.slug %}selected{% endif %}
+                    >
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="id_industry">Отрасль</label>
+            <select id="id_industry" name="industry" class="form-control">
+                <option value="">Все отрасли</option>
+                {% for ind in industries %}
+                    <option
+                        value="{{ ind.slug }}"
+                        {% if selected_industry == ind.slug %}selected{% endif %}
+                    >
+                        {{ ind.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Фильтровать</button>
+            <a href="{% url 'users:cabinet_bookmarks' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if bookmarks %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Статья</th>
+                        <th>Категория</th>
+                        <th>Отрасль</th>
+                        <th>Автор</th>
+                        <th>Сохранено</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bm in bookmarks %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'knowledge:article_detail' bm.article.slug %}">
+                                    <strong>{{ bm.article.title }}</strong>
+                                </a>
+                            </td>
+                            <td>{{ bm.article.category.name }}</td>
+                            <td>
+                                {% if bm.article.industry %}
+                                    {{ bm.article.industry.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ bm.article.author.get_display_name }}</td>
+                            <td>{{ bm.created_at|date:"d.m.Y" }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a
+                                        href="{% url 'knowledge:article_detail' bm.article.slug %}"
+                                        class="btn btn-primary btn-sm"
+                                    >
+                                        Открыть
+                                    </a>
+                                    <form
+                                        method="post"
+                                        action="{% url 'knowledge:toggle_bookmark' bm.article.slug %}"
+                                        class="inline-form"
+                                    >
+                                        {% csrf_token %}
+                                        <input
+                                            type="hidden"
+                                            name="next"
+                                            value="{% url 'users:cabinet_bookmarks' %}"
+                                        >
+                                        <button type="submit" class="btn btn-secondary btn-sm">
+                                            Убрать
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">
+            Избранных статей пока нет. Перейдите в
+            <a href="{% url 'knowledge:article_list' %}">каталог базы знаний</a>,
+            чтобы добавить нужные материалы.
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

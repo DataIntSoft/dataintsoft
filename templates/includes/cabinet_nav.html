@@ -16,7 +16,7 @@
         {% endif %}
     </a>
     <a
-        href="/cabinet/bookmarks/"
+        href="{% url 'users:cabinet_bookmarks' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_bookmarks' %}active{% endif %}"
     >
         Избранное

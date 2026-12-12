@@ -24,4 +24,9 @@ urlpatterns = [
         views.cabinet_article_edit_view,
         name='cabinet_article_edit',
     ),
+    path(
+        'cabinet/bookmarks/',
+        views.cabinet_bookmarks_view,
+        name='cabinet_bookmarks',
+    ),
 ]
