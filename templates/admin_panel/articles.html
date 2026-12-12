@@ -116,10 +116,37 @@
 
 <section class="card">
     {% if articles %}
+        <form
+            id="articlesBulkForm"
+            method="post"
+            action="{% url 'admin_panel:articles_bulk' %}"
+            class="bulk-bar"
+        >
+            {% csrf_token %}
+            <label for="id_bulk_action"><strong>Массовое действие:</strong></label>
+            <select id="id_bulk_action" name="bulk_action" class="form-control form-control-sm">
+                <option value="">— Выберите действие —</option>
+                <option value="publish">Опубликовать выбранные записи</option>
+                <option value="archive">Перевести выбранные в архив</option>
+                <option value="set_public">Установить доступ: Публичный</option>
+                <option value="set_client">Установить доступ: Для клиентов и сотрудников</option>
+                <option value="set_internal">Установить доступ: Внутренний</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Выполнить</button>
+        </form>
+
         <div class="table-wrapper">
             <table class="data-table">
                 <thead>
                     <tr>
+                        <th>
+                            <input
+                                type="checkbox"
+                                class="js-select-all"
+                                data-target=".js-article-checkbox"
+                                aria-label="Выбрать все статьи"
+                            >
+                        </th>
                         <th>Статья</th>
                         <th>Автор</th>
                         <th>Категория / Отрасль</th>
@@ -132,6 +159,16 @@
                 <tbody>
                     {% for article in articles %}
                         <tr>
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    name="selected_ids"
+                                    value="{{ article.pk }}"
+                                    form="articlesBulkForm"
+                                    class="js-article-checkbox"
+                                    aria-label="Выбрать {{ article.title }}"
+                                >
+                            </td>
                             <td>
                                 <a href="{% url 'knowledge:article_detail' article.slug %}">
                                     <strong>{{ article.title }}</strong>

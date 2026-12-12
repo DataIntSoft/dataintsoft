@@ -39,4 +39,18 @@ document.addEventListener('DOMContentLoaded', function () {
             button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
     });
+
+    var selectAllBoxes = document.querySelectorAll('.js-select-all');
+    selectAllBoxes.forEach(function (master) {
+        master.addEventListener('change', function () {
+            var selector = master.getAttribute('data-target');
+            if (!selector) {
+                return;
+            }
+            var checkboxes = document.querySelectorAll(selector);
+            checkboxes.forEach(function (cb) {
+                cb.checked = master.checked;
+            });
+        });
+    });
 });

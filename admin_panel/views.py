@@ -154,3 +154,70 @@ def article_status_view(request, pk):
         f'Статус статьи «{article.title}» изменён на «{article.get_status_display()}».',
     )
     return redirect('admin_panel:articles')
+
+
+@admin_required
+@require_POST
+def articles_bulk_view(request):
+    """Массовые действия над выбранными статьями в админ-панели."""
+    selected_ids = [
+        int(item)
+        for item in request.POST.getlist('selected_ids')
+        if item.isdigit()
+    ]
+    bulk_action = request.POST.get('bulk_action', '').strip()
+
+    if not selected_ids:
+        messages.warning(request, 'Выберите хотя бы одну статью.')
+        return redirect('admin_panel:articles')
+
+    queryset = Article.objects.filter(pk__in=selected_ids)
+    count = queryset.count()
+    if count == 0:
+        messages.warning(request, 'Выбранные статьи не найдены.')
+        return redirect('admin_panel:articles')
+
+    now = timezone.now()
+    if bulk_action == 'publish':
+        articles_to_notify = list(queryset.select_related('author'))
+        queryset.filter(published_at__isnull=True).update(published_at=now)
+        queryset.update(status=Article.STATUS_PUBLISHED, updated_at=now)
+        for art in articles_to_notify:
+            if art.author_id != request.user.id:
+                Notification.objects.create(
+                    recipient=art.author,
+                    sender=request.user,
+                    title=f'Статья «{art.title}» опубликована',
+                    message='Администратор опубликовал ваш материал в базе знаний.',
+                    level=Notification.LEVEL_SUCCESS,
+                    link=f'/knowledge/{art.slug}/',
+                )
+        action_label = 'Массовая публикация статей'
+        msg = f'Опубликовано выбранных статей: {count}.'
+    elif bulk_action == 'archive':
+        queryset.update(status=Article.STATUS_ARCHIVED, updated_at=now)
+        action_label = 'Массовая архивация статей'
+        msg = f'Переведено в архив статей: {count}.'
+    elif bulk_action in ('set_public', 'set_client', 'set_internal'):
+        access_map = {
+            'set_public': (Article.ACCESS_PUBLIC, 'Публичный'),
+            'set_client': (Article.ACCESS_CLIENT, 'Для клиентов и сотрудников'),
+            'set_internal': (Article.ACCESS_INTERNAL, 'Внутренний'),
+        }
+        new_access, label = access_map[bulk_action]
+        queryset.update(access_level=new_access, updated_at=now)
+        action_label = f'Массовая смена доступа ({label})'
+        msg = f'Уровень доступа «{label}» установлен для статей: {count}.'
+    else:
+        messages.error(request, 'Выберите действие из списка.')
+        return redirect('admin_panel:articles')
+
+    AuditLog.record(
+        request=request,
+        action=action_label,
+        object_type='Article',
+        object_repr=f'Выбрано статей: {count}',
+        details=f'ID статей: {", ".join(str(pk) for pk in selected_ids)}',
+    )
+    messages.success(request, msg)
+    return redirect('admin_panel:articles')
