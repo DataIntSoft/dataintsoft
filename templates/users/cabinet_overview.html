@@ -58,7 +58,7 @@
     <h2 class="section-title">Доступные действия для вашей роли</h2>
     <div class="btn-group">
         {% if user.is_admin_role %}
-            <a href="/admin-panel/" class="btn btn-accent btn-sm">Панель администратора</a>
+            <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-accent btn-sm">Панель администратора</a>
         {% endif %}
         {% if user.is_admin_role or user.is_expert_role %}
             <a href="{% url 'users:cabinet_article_create' %}" class="btn btn-primary btn-sm">Написать статью</a>

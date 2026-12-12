@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель администратора — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/admin_nav.html' %}
+
+    <h1 class="page-title">Панель администратора: сводный обзор</h1>
+    <p class="section-lead">
+        Управление контентом базы знаний, ролями пользователей, справочниками,
+        обращениями клиентов и журналом аудита.
+    </p>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <span class="stat-value">{{ articles_total }}</span>
+            <span class="stat-label">
+                Всего статей (опубл.: {{ articles_published }})
+            </span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ users_total }}</span>
+            <span class="stat-label">Пользователей в системе</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ feedback_new }}</span>
+            <span class="stat-label">
+                Новых обращений (всего: {{ feedback_total }})
+            </span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ files_total }}</span>
+            <span class="stat-label">
+                Файлов (продуктов: {{ products_total }})
+            </span>
+        </div>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="section-title">Пользователи по ролям</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Роль</th>
+                        <th>Код</th>
+                        <th>Количество</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in role_stats %}
+                        <tr>
+                            <td><strong>{{ row.label }}</strong></td>
+                            <td><span class="badge">{{ row.code }}</span></td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">Материалы по отраслям</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Отрасль</th>
+                        <th>Статей</th>
+                        <th>Продуктов ПО</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ind in industry_stats %}
+                        <tr>
+                            <td><strong>{{ ind.name }}</strong></td>
+                            <td>{{ ind.articles_count }}</td>
+                            <td>{{ ind.products_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <h2 class="section-title">Последние обращения обратной связи</h2>
+    {% if recent_feedback %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Тема</th>
+                        <th>Отправитель</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_feedback %}
+                        <tr>
+                            <td><strong>{{ item.subject }}</strong></td>
+                            <td>{{ item.sender_name }}</td>
+                            <td><span class="badge">{{ item.get_status_display }}</span></td>
+                            <td>{{ item.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">Обращений пока нет.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2 class="section-title">Недавние события аудита</h2>
+    {% if recent_logs %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>Пользователь</th>
+                        <th>Действие</th>
+                        <th>Объект</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                        <tr>
+                            <td>{{ log.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                {% if log.user %}
+                                    {{ log.user.username }}
+                                {% else %}
+                                    Гость
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ log.action }}</strong></td>
+                            <td>{{ log.object_repr|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">Записи аудита отсутствуют.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+<nav class="cabinet-tabs" aria-label="Разделы панели администратора">
+    <a
+        href="{% url 'admin_panel:dashboard' %}"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+    >
+        Дашборд
+    </a>
+    <a
+        href="/admin-panel/articles/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'articles' %}active{% endif %}"
+    >
+        Статьи и модерация
+    </a>
+    <a
+        href="/admin-panel/users/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'users' %}active{% endif %}"
+    >
+        Пользователи и роли
+    </a>
+    <a
+        href="/admin-panel/taxonomy/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'taxonomy' %}active{% endif %}"
+    >
+        Справочники и ПО
+    </a>
+    <a
+        href="/admin-panel/feedback/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'feedback' %}active{% endif %}"
+    >
+        Обращения
+    </a>
+    <a
+        href="/admin-panel/audit/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'audit' %}active{% endif %}"
+    >
+        Аудит и файлы
+    </a>
+</nav>

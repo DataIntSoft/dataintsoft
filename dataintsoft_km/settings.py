@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'core',
     'users',
     'knowledge',
+    'admin_panel',
 ]
 
 MIDDLEWARE = [
