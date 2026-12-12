@@ -17,4 +17,7 @@ urlpatterns = [
         views.article_status_view,
         name='article_status',
     ),
+    path('users/', views.users_view, name='users'),
+    path('users/bulk/', views.users_bulk_view, name='users_bulk'),
+    path('users/<int:pk>/role/', views.user_role_view, name='user_role'),
 ]

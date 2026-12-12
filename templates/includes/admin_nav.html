@@ -12,7 +12,7 @@
         Статьи и модерация
     </a>
     <a
-        href="/admin-panel/users/"
+        href="{% url 'admin_panel:users' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'users' %}active{% endif %}"
     >
         Пользователи и роли

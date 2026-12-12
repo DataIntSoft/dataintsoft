@@ -780,6 +780,10 @@ a:hover {
     min-width: 240px;
 }
 
+.bulk-panel {
+    margin-bottom: 16px;
+}
+
 /* Glossary alphabet */
 .alphabet-bar {
     display: flex;

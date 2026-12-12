@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Пользователи и роли — Админ-панель DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/admin_nav.html' %}
+
+    <h1 class="page-title">Управление пользователями и ролями</h1>
+    <p class="section-lead">
+        Поиск учётных записей, настройка ролей доступа, активация и массовая
+        отправка уведомлений выбранным пользователям.
+    </p>
+
+    <form method="get" action="{% url 'admin_panel:users' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по логину, ФИО, e-mail или отделу</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Например: Волков, client..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_role">Роль</label>
+            <select id="id_role" name="role" class="form-control">
+                <option value="">Все роли</option>
+                {% for value, label in role_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_role == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="id_status">Статус</label>
+            <select id="id_status" name="status" class="form-control">
+                <option value="">Любой</option>
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
+                    Активные
+                </option>
+                <option value="blocked" {% if selected_status == 'blocked' %}selected{% endif %}>
+                    Заблокированные
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{% url 'admin_panel:users' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if users_list %}
+        <form
+            id="usersBulkForm"
+            method="post"
+            action="{% url 'admin_panel:users_bulk' %}"
+            class="bulk-panel"
+        >
+            {% csrf_token %}
+            <div class="bulk-bar">
+                <label for="id_user_bulk_action"><strong>Массовое действие:</strong></label>
+                <select id="id_user_bulk_action" name="bulk_action" class="form-control form-control-sm">
+                    <option value="">— Выберите действие —</option>
+                    <option value="activate">Активировать выбранных</option>
+                    <option value="block">Заблокировать выбранных</option>
+                    <option value="notify">Отправить уведомление выбранным пользователям</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Применить</button>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="id_notif_title">Заголовок уведомления (для рассылки)</label>
+                    <input
+                        type="text"
+                        id="id_notif_title"
+                        name="notif_title"
+                        class="form-control"
+                        placeholder="Например: Обновление регламентов"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="id_notif_message">Текст уведомления</label>
+                    <input
+                        type="text"
+                        id="id_notif_message"
+                        name="notif_message"
+                        class="form-control"
+                        placeholder="Ознакомьтесь с новым документом..."
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="id_notif_level">Важность</label>
+                    <select id="id_notif_level" name="notif_level" class="form-control">
+                        {% for value, label in level_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input
+                                type="checkbox"
+                                class="js-select-all"
+                                data-target=".js-user-checkbox"
+                                aria-label="Выбрать всех пользователей"
+                            >
+                        </th>
+                        <th>Пользователь</th>
+                        <th>Контакты и отдел</th>
+                        <th>Статус</th>
+                        <th>Активность</th>
+                        <th>Роль доступа</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in users_list %}
+                        <tr>
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    name="selected_ids"
+                                    value="{{ item.pk }}"
+                                    form="usersBulkForm"
+                                    class="js-user-checkbox"
+                                    aria-label="Выбрать {{ item.username }}"
+                                >
+                            </td>
+                            <td>
+                                <strong>{{ item.get_display_name }}</strong><br>
+                                <span class="article-views">Логин: {{ item.username }}</span>
+                            </td>
+                            <td>
+                                {{ item.email|default:"—" }}<br>
+                                <span class="article-views">
+                                    {{ item.department|default:"Без отдела" }}
+                                    {% if item.position %} ({{ item.position }}){% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if item.is_active %}
+                                    <span class="badge badge-success">Активен</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Заблокирован</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="article-views">
+                                    Статей: {{ item.articles_count }}<br>
+                                    Файлов: {{ item.files_count }}
+                                </span>
+                            </td>
+                            <td>
+                                <form
+                                    method="post"
+                                    action="{% url 'admin_panel:user_role' item.pk %}"
+                                    class="inline-status-form"
+                                >
+                                    {% csrf_token %}
+                                    <select name="role" class="form-control form-control-sm" aria-label="Роль пользователя">
+                                        {% for value, label in role_choices %}
+                                            <option
+                                                value="{{ value }}"
+                                                {% if item.role == value %}selected{% endif %}
+                                            >
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-secondary btn-sm">
+                                        Сохранить
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">Пользователи по указанным условиям не найдены.</p>
+    {% endif %}
+</section>
+{% endblock %}

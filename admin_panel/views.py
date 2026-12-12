@@ -221,3 +221,182 @@ def articles_bulk_view(request):
     )
     messages.success(request, msg)
     return redirect('admin_panel:articles')
+
+
+@admin_required
+def users_view(request):
+    """Управление пользователями, ролями и массовая рассылка уведомлений."""
+    query = request.GET.get('q', '').strip()
+    role = request.GET.get('role', '').strip()
+    status = request.GET.get('status', '').strip()
+
+    users_qs = User.objects.annotate(
+        articles_count=Count('articles', distinct=True),
+        files_count=Count('uploaded_files', distinct=True),
+    ).order_by('id')
+
+    if query:
+        users_qs = users_qs.filter(
+            Q(username__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+            | Q(email__icontains=query)
+            | Q(department__icontains=query),
+        )
+    if role:
+        users_qs = users_qs.filter(role=role)
+    if status == 'active':
+        users_qs = users_qs.filter(is_active=True)
+    elif status == 'blocked':
+        users_qs = users_qs.filter(is_active=False)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Панель администратора', '/admin-panel/'),
+            ('Пользователи и роли', None),
+        ),
+        'users_list': users_qs,
+        'role_choices': User.ROLE_CHOICES,
+        'level_choices': Notification.LEVEL_CHOICES,
+        'selected_query': query,
+        'selected_role': role,
+        'selected_status': status,
+    }
+    return render(request, 'admin_panel/users.html', context)
+
+
+@admin_required
+@require_POST
+def user_role_view(request, pk):
+    """Изменение роли конкретного пользователя администратором."""
+    target = get_object_or_404(User, pk=pk)
+    new_role = request.POST.get('role', '').strip()
+    valid_roles = dict(User.ROLE_CHOICES)
+
+    if new_role not in valid_roles:
+        messages.error(request, 'Указана недопустимая роль.')
+        return redirect('admin_panel:users')
+
+    if target.pk == request.user.pk and new_role != User.ROLE_ADMIN:
+        messages.warning(
+            request,
+            'Нельзя снять роль администратора с собственной учётной записи.',
+        )
+        return redirect('admin_panel:users')
+
+    target.role = new_role
+    if not target.is_superuser:
+        target.is_staff = new_role == User.ROLE_ADMIN
+    target.save(update_fields=['role', 'is_staff'])
+
+    if target.pk != request.user.pk:
+        Notification.objects.create(
+            recipient=target,
+            sender=request.user,
+            title='Изменена ваша роль в системе',
+            message=f'Назначена новая роль: {target.get_role_display()}.',
+            level=Notification.LEVEL_INFO,
+            link='/cabinet/activity/',
+        )
+
+    AuditLog.record(
+        request=request,
+        action=f'Смена роли ({target.get_role_display()})',
+        object_type='User',
+        object_repr=target.username,
+    )
+    messages.success(
+        request,
+        f'Роль пользователя {target.username} изменена на «{target.get_role_display()}».',
+    )
+    return redirect('admin_panel:users')
+
+
+@admin_required
+@require_POST
+def users_bulk_view(request):
+    """Массовые действия над пользователями и отправка уведомлений."""
+    selected_ids = [
+        int(item)
+        for item in request.POST.getlist('selected_ids')
+        if item.isdigit()
+    ]
+    bulk_action = request.POST.get('bulk_action', '').strip()
+
+    if not selected_ids:
+        messages.warning(request, 'Выберите хотя бы одного пользователя.')
+        return redirect('admin_panel:users')
+
+    queryset = User.objects.filter(pk__in=selected_ids)
+    if not queryset.exists():
+        messages.warning(request, 'Выбранные пользователи не найдены.')
+        return redirect('admin_panel:users')
+
+    if bulk_action == 'activate':
+        count = queryset.update(is_active=True)
+        AuditLog.record(
+            request=request,
+            action='Массовая активация пользователей',
+            object_type='User',
+            object_repr=f'Пользователей: {count}',
+        )
+        messages.success(request, f'Активировано пользователей: {count}.')
+    elif bulk_action == 'block':
+        to_block = queryset.exclude(pk=request.user.pk)
+        count = to_block.update(is_active=False)
+        AuditLog.record(
+            request=request,
+            action='Массовая блокировка пользователей',
+            object_type='User',
+            object_repr=f'Пользователей: {count}',
+        )
+        if request.user.pk in selected_ids:
+            messages.warning(
+                request,
+                f'Заблокировано пользователей: {count} (текущий админ пропущен).',
+            )
+        else:
+            messages.success(request, f'Заблокировано пользователей: {count}.')
+    elif bulk_action == 'notify':
+        title = request.POST.get('notif_title', '').strip()
+        body = request.POST.get('notif_message', '').strip()
+        level = request.POST.get('notif_level', Notification.LEVEL_INFO).strip()
+        if level not in dict(Notification.LEVEL_CHOICES):
+            level = Notification.LEVEL_INFO
+
+        if not title or not body:
+            messages.error(
+                request,
+                'Для рассылки укажите заголовок и текст уведомления.',
+            )
+            return redirect('admin_panel:users')
+
+        recipients = list(queryset)
+        Notification.objects.bulk_create(
+            [
+                Notification(
+                    recipient=recipient,
+                    sender=request.user,
+                    title=title,
+                    message=body,
+                    level=level,
+                    link='/cabinet/notifications/',
+                )
+                for recipient in recipients
+            ],
+        )
+        AuditLog.record(
+            request=request,
+            action='Массовая отправка уведомлений',
+            object_type='Notification',
+            object_repr=title,
+            details=f'Получателей: {len(recipients)}',
+        )
+        messages.success(
+            request,
+            f'Уведомление отправлено пользователям: {len(recipients)}.',
+        )
+    else:
+        messages.error(request, 'Выберите массовое действие из списка.')
+
+    return redirect('admin_panel:users')
