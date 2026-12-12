@@ -61,7 +61,7 @@
             <a href="/admin-panel/" class="btn btn-accent btn-sm">Панель администратора</a>
         {% endif %}
         {% if user.is_admin_role or user.is_expert_role %}
-            <a href="/cabinet/article/create/" class="btn btn-primary btn-sm">Написать статью</a>
+            <a href="{% url 'users:cabinet_article_create' %}" class="btn btn-primary btn-sm">Написать статью</a>
         {% endif %}
         <a href="{% url 'knowledge:document_upload' %}" class="btn btn-secondary btn-sm">
             Загрузить файл

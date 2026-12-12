@@ -17,7 +17,7 @@
                     подготовленных вами в базе знаний.
                 </p>
             </div>
-            <a href="/cabinet/article/create/" class="btn btn-primary btn-sm">
+            <a href="{% url 'users:cabinet_article_create' %}" class="btn btn-primary btn-sm">
                 Создать статью
             </a>
         </div>
@@ -100,7 +100,7 @@
                                 <td>
                                     <div class="btn-group">
                                         <a
-                                            href="/cabinet/article/{{ article.pk }}/edit/"
+                                            href="{% url 'users:cabinet_article_edit' article.pk %}"
                                             class="btn btn-secondary btn-sm"
                                         >
                                             Редактировать

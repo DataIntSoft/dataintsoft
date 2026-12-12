@@ -99,7 +99,15 @@
             {% endif %}
         </div>
         {% if user.is_authenticated and user == article.author or user.is_admin_role %}
-            <span class="badge">Статус: {{ article.get_status_display }}</span>
+            <div class="btn-group">
+                <span class="badge">Статус: {{ article.get_status_display }}</span>
+                <a
+                    href="{% url 'users:cabinet_article_edit' article.pk %}"
+                    class="btn btn-secondary btn-sm"
+                >
+                    Редактировать статью
+                </a>
+            </div>
         {% endif %}
     </div>
 </article>

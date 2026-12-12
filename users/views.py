@@ -1,14 +1,17 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
-from knowledge.models import Article
+from knowledge.forms import ArticleForm
+from knowledge.models import Article, Attachment
+from knowledge.services import generate_unique_slug, save_article_with_version
 
 from .forms import (
     KnowledgeRequestForm,
@@ -17,7 +20,11 @@ from .forms import (
     RegisterForm,
 )
 from .models import User
-from .permissions import can_create_article
+from .permissions import (
+    can_create_article,
+    can_edit_article,
+    expert_or_admin_required,
+)
 
 
 def login_view(request):
@@ -187,6 +194,94 @@ def cabinet_materials_view(request):
         }
         return render(request, 'users/cabinet_materials.html', context)
 
+
+def _handle_article_form(request, article=None):
+    """Общая обработка создания и редактирования статьи в кабинете."""
+    is_new = article is None
+    if request.method == 'POST':
+        form = ArticleForm(request.POST, request.FILES, instance=article)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            if is_new:
+                obj.author = request.user
+                obj.slug = generate_unique_slug(obj.title, Article)
+            save_article_with_version(
+                obj,
+                editor=request.user,
+                change_note=form.cleaned_data.get('change_note', ''),
+                is_new=is_new,
+            )
+            form.save_m2m()
+
+            uploaded = form.cleaned_data.get('attachment_file')
+            if uploaded:
+                att_title = form.cleaned_data.get(
+                    'attachment_title',
+                    '',
+                ).strip()
+                Attachment.objects.create(
+                    article=obj,
+                    uploaded_by=request.user,
+                    title=att_title or uploaded.name,
+                    file=uploaded,
+                    is_public=(obj.access_level == Article.ACCESS_PUBLIC),
+                )
+
+            action_name = (
+                'Создана статья' if is_new else 'Обновлена статья'
+            )
+            AuditLog.record(
+                request=request,
+                action=action_name,
+                object_type='Article',
+                object_repr=obj.title,
+            )
+            if is_new:
+                messages.success(request, f'Статья «{obj.title}» создана.')
+            else:
+                messages.success(
+                    request,
+                    f'Статья «{obj.title}» обновлена (v{obj.version_number}).',
+                )
+            return redirect('users:cabinet_materials')
+        messages.error(request, 'Проверьте правильность заполнения полей.')
+    else:
+        form = ArticleForm(instance=article)
+
+    page_title = (
+        'Создание новой статьи' if is_new else f'Редактирование: {article.title}'
+    )
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Мои статьи', '/cabinet/materials/'),
+            ('Новая статья' if is_new else 'Редактирование', None),
+        ),
+        'form': form,
+        'article': article,
+        'is_new': is_new,
+        'page_title': page_title,
+    }
+    return render(request, 'users/cabinet_article_form.html', context)
+
+
+@expert_or_admin_required
+def cabinet_article_create_view(request):
+    """Создание новой статьи в личном кабинете эксперта/администратора."""
+    return _handle_article_form(request, article=None)
+
+
+@login_required
+def cabinet_article_edit_view(request, pk):
+    """Редактирование статьи в личном кабинете."""
+    article = get_object_or_404(
+        Article.objects.prefetch_related('attachments', 'tags'),
+        pk=pk,
+    )
+    if not can_edit_article(request.user, article):
+        raise PermissionDenied('Нет прав на редактирование этой статьи.')
+    return _handle_article_form(request, article=article)
+
     if request.method == 'POST':
         form = KnowledgeRequestForm(request.POST, request.FILES)
         if form.is_valid():
@@ -234,3 +329,91 @@ def cabinet_materials_view(request):
         'selected_status': status,
     }
     return render(request, 'users/cabinet_materials.html', context)
+
+
+def _handle_article_form(request, article=None):
+    """Общая обработка создания и редактирования статьи в кабинете."""
+    is_new = article is None
+    if request.method == 'POST':
+        form = ArticleForm(request.POST, request.FILES, instance=article)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            if is_new:
+                obj.author = request.user
+                obj.slug = generate_unique_slug(obj.title, Article)
+            save_article_with_version(
+                obj,
+                editor=request.user,
+                change_note=form.cleaned_data.get('change_note', ''),
+                is_new=is_new,
+            )
+            form.save_m2m()
+
+            uploaded = form.cleaned_data.get('attachment_file')
+            if uploaded:
+                att_title = form.cleaned_data.get(
+                    'attachment_title',
+                    '',
+                ).strip()
+                Attachment.objects.create(
+                    article=obj,
+                    uploaded_by=request.user,
+                    title=att_title or uploaded.name,
+                    file=uploaded,
+                    is_public=(obj.access_level == Article.ACCESS_PUBLIC),
+                )
+
+            action_name = (
+                'Создана статья' if is_new else 'Обновлена статья'
+            )
+            AuditLog.record(
+                request=request,
+                action=action_name,
+                object_type='Article',
+                object_repr=obj.title,
+            )
+            if is_new:
+                messages.success(request, f'Статья «{obj.title}» создана.')
+            else:
+                messages.success(
+                    request,
+                    f'Статья «{obj.title}» обновлена (v{obj.version_number}).',
+                )
+            return redirect('users:cabinet_materials')
+        messages.error(request, 'Проверьте правильность заполнения полей.')
+    else:
+        form = ArticleForm(instance=article)
+
+    page_title = (
+        'Создание новой статьи' if is_new else f'Редактирование: {article.title}'
+    )
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Мои статьи', '/cabinet/materials/'),
+            ('Новая статья' if is_new else 'Редактирование', None),
+        ),
+        'form': form,
+        'article': article,
+        'is_new': is_new,
+        'page_title': page_title,
+    }
+    return render(request, 'users/cabinet_article_form.html', context)
+
+
+@expert_or_admin_required
+def cabinet_article_create_view(request):
+    """Создание новой статьи в личном кабинете эксперта/администратора."""
+    return _handle_article_form(request, article=None)
+
+
+@login_required
+def cabinet_article_edit_view(request, pk):
+    """Редактирование статьи в личном кабинете."""
+    article = get_object_or_404(
+        Article.objects.prefetch_related('attachments', 'tags'),
+        pk=pk,
+    )
+    if not can_edit_article(request.user, article):
+        raise PermissionDenied('Нет прав на редактирование этой статьи.')
+    return _handle_article_form(request, article=article)

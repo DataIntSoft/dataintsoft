@@ -14,4 +14,14 @@ urlpatterns = [
         views.cabinet_materials_view,
         name='cabinet_materials',
     ),
+    path(
+        'cabinet/article/create/',
+        views.cabinet_article_create_view,
+        name='cabinet_article_create',
+    ),
+    path(
+        'cabinet/article/<int:pk>/edit/',
+        views.cabinet_article_edit_view,
+        name='cabinet_article_edit',
+    ),
 ]

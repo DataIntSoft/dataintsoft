@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    <h1 class="page-title">{{ page_title }}</h1>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }} *</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="field-errors">{{ form.title.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="{{ form.category.id_for_label }}">{{ form.category.label }} *</label>
+                {{ form.category }}
+                {% if form.category.errors %}
+                    <div class="field-errors">{{ form.category.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.industry.id_for_label }}">{{ form.industry.label }}</label>
+                {{ form.industry }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.product.id_for_label }}">{{ form.product.label }}</label>
+                {{ form.product }}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.status.id_for_label }}">{{ form.status.label }} *</label>
+                {{ form.status }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.access_level.id_for_label }}">{{ form.access_level.label }} *</label>
+                {{ form.access_level }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>{{ form.tags.label }}</label>
+            <div class="tag-checkbox-grid">
+                {{ form.tags }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.summary.id_for_label }}">{{ form.summary.label }} *</label>
+            {{ form.summary }}
+            {% if form.summary.errors %}
+                <div class="field-errors">{{ form.summary.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.content.id_for_label }}">{{ form.content.label }} *</label>
+            {{ form.content }}
+            {% if form.content.errors %}
+                <div class="field-errors">{{ form.content.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.change_note.id_for_label }}">{{ form.change_note.label }}</label>
+            {{ form.change_note }}
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.attachment_title.id_for_label }}">{{ form.attachment_title.label }}</label>
+                {{ form.attachment_title }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.attachment_file.id_for_label }}">{{ form.attachment_file.label }}</label>
+                {{ form.attachment_file }}
+                {% if form.attachment_file.errors %}
+                    <div class="field-errors">{{ form.attachment_file.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">
+                {% if is_new %}Создать статью{% else %}Сохранить изменения{% endif %}
+            </button>
+            <a href="{% url 'users:cabinet_materials' %}" class="btn btn-secondary">
+                Отмена
+            </a>
+        </div>
+    </form>
+</section>
+
+{% if not is_new and article.attachments.all %}
+    <section class="card">
+        <h2 class="section-title">Уже прикреплённые файлы</h2>
+        <ul class="list-check">
+            {% for att in article.attachments.all %}
+                <li>
+                    <a href="{% url 'knowledge:document_download' att.pk %}">
+                        {{ att.title }}
+                    </a>
+                    ({{ att.file_ext|upper }}, {{ att.get_readable_size }})
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% endblock %}
