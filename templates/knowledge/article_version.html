@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ version.title }} (v{{ version.version_number }}) — DataIntSoft{% endblock %}
+
+{% block content %}
+<article class="card">
+    <div class="article-card-header">
+        <span class="badge badge-info">Архивная версия v{{ version.version_number }}</span>
+        <span class="article-views">
+            Сохранена: {{ version.created_at|date:"d.m.Y H:i" }}
+        </span>
+    </div>
+
+    <h1 class="page-title">{{ version.title }}</h1>
+
+    <div class="meta-grid">
+        <div>
+            <strong>Актуальная статья:</strong>
+            <a href="{% url 'knowledge:article_detail' article.slug %}">
+                {{ article.title }} (v{{ article.version_number }})
+            </a>
+        </div>
+        <div>
+            <strong>Редактор версии:</strong>
+            {% if version.edited_by %}
+                {{ version.edited_by.get_display_name }}
+            {% else %}
+                —
+            {% endif %}
+        </div>
+        <div>
+            <strong>Комментарий к изменению:</strong>
+            {{ version.change_note|default:"Без комментария" }}
+        </div>
+    </div>
+
+    <div class="article-detail-content">
+        {{ version.content|linebreaks }}
+    </div>
+
+    <div class="article-meta">
+        <a
+            href="{% url 'knowledge:article_detail' article.slug %}"
+            class="btn btn-primary btn-sm"
+        >
+            Вернуться к актуальной версии
+        </a>
+    </div>
+</article>
+{% endblock %}

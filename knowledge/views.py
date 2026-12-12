@@ -18,6 +18,7 @@ from users.permissions import can_edit_article
 from .forms import AttachmentUploadForm, CommentForm
 from .models import (
     Article,
+    ArticleVersion,
     Attachment,
     Bookmark,
     Category,
@@ -219,6 +220,40 @@ def delete_comment_view(request, pk):
     )
     messages.info(request, 'Комментарий удалён.')
     return redirect('knowledge:article_detail', slug=article_slug)
+
+
+def article_version_view(request, slug, version_number):
+    """Просмотр сохранённой исторической версии статьи."""
+    article = get_object_or_404(Article, slug=slug)
+    if not article.is_accessible_by(request.user):
+        if not request.user.is_authenticated:
+            messages.warning(
+                request,
+                'Для доступа к закрытому материалу войдите в систему.',
+            )
+            return redirect(
+                f'{resolve_url(settings.LOGIN_URL)}?next={request.path}',
+            )
+        raise PermissionDenied('Нет прав на просмотр этой версии статьи.')
+
+    version = get_object_or_404(
+        ArticleVersion.objects.select_related('edited_by'),
+        article=article,
+        version_number=version_number,
+    )
+
+    breadcrumbs = build_breadcrumbs(
+        ('База знаний', '/knowledge/'),
+        (article.title, f'/knowledge/{article.slug}/'),
+        (f'Версия v{version.version_number}', None),
+    )
+
+    context = {
+        'breadcrumbs': breadcrumbs,
+        'article': article,
+        'version': version,
+    }
+    return render(request, 'knowledge/article_version.html', context)
 
 
 @login_required

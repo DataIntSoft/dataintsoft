@@ -27,6 +27,11 @@ urlpatterns = [
         name='article_upload',
     ),
     path(
+        'knowledge/<slug:slug>/versions/<int:version_number>/',
+        views.article_version_view,
+        name='article_version',
+    ),
+    path(
         'comments/<int:pk>/delete/',
         views.delete_comment_view,
         name='delete_comment',
