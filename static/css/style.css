@@ -623,6 +623,96 @@ a:hover {
     margin-left: auto;
 }
 
+/* Personal cabinet */
+.cabinet-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cabinet-tab {
+    padding: 7px 12px;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.cabinet-tab:hover {
+    background-color: #e2e8f0;
+    text-decoration: none;
+}
+
+.cabinet-tab.active {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.avatar-box {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-summary p {
+    margin: 4px 0;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stat-card {
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
 /* Glossary alphabet */
 .alphabet-bar {
     display: flex;
@@ -952,7 +1042,8 @@ a:hover {
 
 /* Responsive */
 @media (max-width: 992px) {
-    .grid-3 {
+    .grid-3,
+    .stat-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -985,6 +1076,7 @@ a:hover {
 
     .grid-2,
     .grid-3,
+    .meta-grid,
     .footer-inner {
         grid-template-columns: 1fr;
     }

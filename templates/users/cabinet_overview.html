@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    <div class="profile-header">
+        <div class="avatar-box">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="{{ user.get_display_name }}">
+            {% else %}
+                <span>{{ user.get_display_name|slice:":2"|upper }}</span>
+            {% endif %}
+        </div>
+        <div class="profile-summary">
+            <h1 class="page-title">{{ user.get_display_name }}</h1>
+            <p class="article-views">
+                Логин: <strong>{{ user.username }}</strong> |
+                Роль: <span class="badge badge-info">{{ user.get_role_display }}</span>
+            </p>
+            {% if user.department or user.position %}
+                <p class="article-views">
+                    {{ user.department|default:"Организация не указана" }}
+                    {% if user.position %} — {{ user.position }}{% endif %}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <span class="stat-value">{{ bookmarks_count }}</span>
+            <span class="stat-label">В избранном</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ unread_notifications }}</span>
+            <span class="stat-label">Новых уведомлений</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ files_count }}</span>
+            <span class="stat-label">Загруженных файлов</span>
+        </div>
+        <div class="stat-card">
+            {% if user.is_admin_role or user.is_expert_role %}
+                <span class="stat-value">{{ articles_count }}</span>
+                <span class="stat-label">Моих статей</span>
+            {% else %}
+                <span class="stat-value">{{ feedback_count }}</span>
+                <span class="stat-label">Моих обращений</span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Доступные действия для вашей роли</h2>
+    <div class="btn-group">
+        {% if user.is_admin_role %}
+            <a href="/admin-panel/" class="btn btn-accent btn-sm">Панель администратора</a>
+        {% endif %}
+        {% if user.is_admin_role or user.is_expert_role %}
+            <a href="/cabinet/article/create/" class="btn btn-primary btn-sm">Написать статью</a>
+        {% endif %}
+        <a href="{% url 'knowledge:document_upload' %}" class="btn btn-secondary btn-sm">
+            Загрузить файл
+        </a>
+        <a href="{% url 'core:feedback' %}" class="btn btn-secondary btn-sm">
+            Отправить запрос / обращение
+        </a>
+        <a href="{% url 'knowledge:article_list' %}" class="btn btn-secondary btn-sm">
+            Открыть базу знаний
+        </a>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title">Редактирование профиля</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <div class="field-errors">{{ form.last_name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <div class="field-errors">{{ form.first_name.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="field-errors">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                    <div class="field-errors">{{ form.phone.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="{{ form.department.id_for_label }}">{{ form.department.label }}</label>
+                {{ form.department }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.position.id_for_label }}">{{ form.position.label }}</label>
+                {{ form.position }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+            {{ form.bio }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.avatar.id_for_label }}">{{ form.avatar.label }}</label>
+            {{ form.avatar }}
+            <p class="help-text">Форматы: PNG, JPG, GIF, WEBP (до 5 МБ).</p>
+            {% if form.avatar.errors %}
+                <div class="field-errors">{{ form.avatar.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+    </form>
+</section>
+{% endblock %}

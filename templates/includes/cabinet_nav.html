@@ -1,0 +1,42 @@
+<nav class="cabinet-tabs" aria-label="Навигация личного кабинета">
+    <a
+        href="{% url 'users:cabinet' %}"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet' %}active{% endif %}"
+    >
+        Профиль и сводка
+    </a>
+    <a
+        href="/cabinet/materials/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_materials' %}active{% endif %}"
+    >
+        {% if user.is_admin_role or user.is_expert_role %}
+            Мои статьи
+        {% else %}
+            Мои обращения
+        {% endif %}
+    </a>
+    <a
+        href="/cabinet/bookmarks/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_bookmarks' %}active{% endif %}"
+    >
+        Избранное
+    </a>
+    <a
+        href="/cabinet/notifications/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_notifications' %}active{% endif %}"
+    >
+        Уведомления
+    </a>
+    <a
+        href="/cabinet/files/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_files' %}active{% endif %}"
+    >
+        Мои файлы
+    </a>
+    <a
+        href="/cabinet/activity/"
+        class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_activity' %}active{% endif %}"
+    >
+        Активность
+    </a>
+</nav>

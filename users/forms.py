@@ -1,3 +1,5 @@
+import os
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
@@ -61,3 +63,56 @@ class RegisterForm(UserCreationForm):
                 'Пользователь с таким адресом электронной почты уже зарегистрирован.',
             )
         return email
+
+
+class ProfileUpdateForm(forms.ModelForm):
+    """Форма редактирования профиля и загрузки фото в личном кабинете."""
+
+    class Meta:
+        model = User
+        fields = (
+            'first_name',
+            'last_name',
+            'email',
+            'department',
+            'position',
+            'phone',
+            'bio',
+            'avatar',
+        )
+        widgets = {
+            'bio': forms.Textarea(attrs={'rows': 3}),
+            'avatar': forms.ClearableFileInput(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.setdefault('class', 'form-control')
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+        if (
+            User.objects.filter(email__iexact=email)
+            .exclude(pk=self.instance.pk)
+            .exists()
+        ):
+            raise forms.ValidationError(
+                'Этот адрес электронной почты уже используется.',
+            )
+        return email
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get('avatar')
+        if not avatar or not hasattr(avatar, 'name'):
+            return avatar
+        _, ext = os.path.splitext(avatar.name)
+        if ext.lower() not in ('.png', '.jpg', '.jpeg', '.gif', '.webp'):
+            raise forms.ValidationError(
+                'Допустимы изображения форматов PNG, JPG, GIF или WEBP.',
+            )
+        if getattr(avatar, 'size', 0) > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                'Размер изображения не должен превышать 5 МБ.',
+            )
+        return avatar
