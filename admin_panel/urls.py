@@ -20,4 +20,15 @@ urlpatterns = [
     path('users/', views.users_view, name='users'),
     path('users/bulk/', views.users_bulk_view, name='users_bulk'),
     path('users/<int:pk>/role/', views.user_role_view, name='user_role'),
+    path('taxonomy/', views.taxonomy_view, name='taxonomy'),
+    path(
+        'taxonomy/<str:entity>/save/',
+        views.taxonomy_save_view,
+        name='taxonomy_save',
+    ),
+    path(
+        'taxonomy/<str:entity>/<int:pk>/delete/',
+        views.taxonomy_delete_view,
+        name='taxonomy_delete',
+    ),
 ]

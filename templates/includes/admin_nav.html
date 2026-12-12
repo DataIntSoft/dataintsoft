@@ -18,7 +18,7 @@
         Пользователи и роли
     </a>
     <a
-        href="/admin-panel/taxonomy/"
+        href="{% url 'admin_panel:taxonomy' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'taxonomy' %}active{% endif %}"
     >
         Справочники и ПО

@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import Count, Q
+from django.db.models import Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -12,10 +12,18 @@ from knowledge.models import (
     Category,
     Industry,
     SoftwareProduct,
+    Tag,
 )
-from knowledge.services import filter_articles
+from knowledge.services import filter_articles, generate_unique_slug
 from users.models import User
 from users.permissions import admin_required
+
+from .forms import (
+    CategoryForm,
+    IndustryForm,
+    SoftwareProductForm,
+    TagForm,
+)
 
 
 @admin_required
@@ -400,3 +408,154 @@ def users_bulk_view(request):
         messages.error(request, 'Выберите массовое действие из списка.')
 
     return redirect('admin_panel:users')
+
+
+TAXONOMY_ENTITIES = {
+    'industry': (Industry, IndustryForm, 'name', 'Отрасль'),
+    'category': (Category, CategoryForm, 'name', 'Категория'),
+    'tag': (Tag, TagForm, 'name', 'Тег'),
+    'product': (
+        SoftwareProduct,
+        SoftwareProductForm,
+        'name',
+        'Программный продукт',
+    ),
+}
+
+
+@admin_required
+def taxonomy_view(request):
+    """Управление отраслями, категориями, тегами и программными продуктами."""
+    query = request.GET.get('q', '').strip()
+    edit_entity = request.GET.get('edit_entity', '').strip()
+    edit_id = request.GET.get('edit_id', '').strip()
+
+    edit_instances = {}
+    if edit_entity in TAXONOMY_ENTITIES and edit_id.isdigit():
+        model_cls = TAXONOMY_ENTITIES[edit_entity][0]
+        edit_instances[edit_entity] = model_cls.objects.filter(
+            pk=int(edit_id),
+        ).first()
+
+    industries_qs = Industry.objects.annotate(
+        articles_count=Count('articles', distinct=True),
+    )
+    categories_qs = Category.objects.select_related('parent').annotate(
+        articles_count=Count('articles', distinct=True),
+    )
+    tags_qs = Tag.objects.annotate(
+        articles_count=Count('articles', distinct=True),
+    )
+    products_qs = SoftwareProduct.objects.prefetch_related(
+        'industries',
+    ).annotate(
+        articles_count=Count('articles', distinct=True),
+    )
+
+    if query:
+        industries_qs = industries_qs.filter(name__icontains=query)
+        categories_qs = categories_qs.filter(name__icontains=query)
+        tags_qs = tags_qs.filter(name__icontains=query)
+        products_qs = products_qs.filter(
+            Q(name__icontains=query) | Q(vendor__icontains=query),
+        )
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Панель администратора', '/admin-panel/'),
+            ('Справочники и ПО', None),
+        ),
+        'selected_query': query,
+        'industries': industries_qs,
+        'categories': categories_qs,
+        'tags': tags_qs,
+        'products': products_qs,
+        'industry_form': IndustryForm(instance=edit_instances.get('industry')),
+        'category_form': CategoryForm(instance=edit_instances.get('category')),
+        'tag_form': TagForm(instance=edit_instances.get('tag')),
+        'product_form': SoftwareProductForm(
+            instance=edit_instances.get('product'),
+        ),
+        'edit_instances': edit_instances,
+    }
+    return render(request, 'admin_panel/taxonomy.html', context)
+
+
+@admin_required
+@require_POST
+def taxonomy_save_view(request, entity):
+    """Создание или обновление справочника в админ-панели."""
+    if entity not in TAXONOMY_ENTITIES:
+        messages.error(request, 'Неизвестный тип справочника.')
+        return redirect('admin_panel:taxonomy')
+
+    model_cls, form_cls, title_attr, label = TAXONOMY_ENTITIES[entity]
+    item_id = request.POST.get('item_id', '').strip()
+    instance = None
+    if item_id.isdigit():
+        instance = get_object_or_404(model_cls, pk=int(item_id))
+
+    form = form_cls(request.POST, instance=instance)
+    if form.is_valid():
+        obj = form.save(commit=False)
+        if not obj.slug:
+            obj.slug = generate_unique_slug(
+                getattr(obj, title_attr),
+                model_cls,
+                instance_pk=obj.pk,
+            )
+        obj.save()
+        form.save_m2m()
+
+        action_name = (
+            f'Обновлён справочник ({label})'
+            if instance
+            else f'Добавлен справочник ({label})'
+        )
+        AuditLog.record(
+            request=request,
+            action=action_name,
+            object_type=model_cls.__name__,
+            object_repr=getattr(obj, title_attr),
+        )
+        messages.success(
+            request,
+            f'{label} «{getattr(obj, title_attr)}» сохранён.',
+        )
+    else:
+        for err_list in form.errors.values():
+            for err in err_list:
+                messages.error(request, f'{label}: {err}')
+
+    return redirect('admin_panel:taxonomy')
+
+
+@admin_required
+@require_POST
+def taxonomy_delete_view(request, entity, pk):
+    """Удаление элемента справочника с защитой от связанных записей."""
+    if entity not in TAXONOMY_ENTITIES:
+        messages.error(request, 'Неизвестный тип справочника.')
+        return redirect('admin_panel:taxonomy')
+
+    model_cls, _, title_attr, label = TAXONOMY_ENTITIES[entity]
+    obj = get_object_or_404(model_cls, pk=pk)
+    obj_name = getattr(obj, title_attr)
+
+    try:
+        obj.delete()
+    except ProtectedError:
+        messages.error(
+            request,
+            f'Нельзя удалить «{obj_name}»: элемент используется в статьях.',
+        )
+        return redirect('admin_panel:taxonomy')
+
+    AuditLog.record(
+        request=request,
+        action=f'Удалён справочник ({label})',
+        object_type=model_cls.__name__,
+        object_repr=obj_name,
+    )
+    messages.info(request, f'{label} «{obj_name}» удалён.')
+    return redirect('admin_panel:taxonomy')
