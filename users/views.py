@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
 from knowledge.forms import ArticleForm
-from knowledge.models import Article, Attachment, Bookmark, Category, Industry
+from knowledge.models import Article, Attachment, Category, Industry
 from knowledge.services import generate_unique_slug, save_article_with_version
 
 from .forms import (
@@ -194,143 +194,15 @@ def cabinet_materials_view(request):
         }
         return render(request, 'users/cabinet_materials.html', context)
 
-
-def _handle_article_form(request, article=None):
-    """Общая обработка создания и редактирования статьи в кабинете."""
-    is_new = article is None
-    if request.method == 'POST':
-        form = ArticleForm(request.POST, request.FILES, instance=article)
-        if form.is_valid():
-            obj = form.save(commit=False)
-            if is_new:
-                obj.author = request.user
-                obj.slug = generate_unique_slug(obj.title, Article)
-            save_article_with_version(
-                obj,
-                editor=request.user,
-                change_note=form.cleaned_data.get('change_note', ''),
-                is_new=is_new,
-            )
-            form.save_m2m()
-
-            uploaded = form.cleaned_data.get('attachment_file')
-            if uploaded:
-                att_title = form.cleaned_data.get(
-                    'attachment_title',
-                    '',
-                ).strip()
-                Attachment.objects.create(
-                    article=obj,
-                    uploaded_by=request.user,
-                    title=att_title or uploaded.name,
-                    file=uploaded,
-                    is_public=(obj.access_level == Article.ACCESS_PUBLIC),
-                )
-
-            action_name = (
-                'Создана статья' if is_new else 'Обновлена статья'
-            )
-            AuditLog.record(
-                request=request,
-                action=action_name,
-                object_type='Article',
-                object_repr=obj.title,
-            )
-            if is_new:
-                messages.success(request, f'Статья «{obj.title}» создана.')
-            else:
-                messages.success(
-                    request,
-                    f'Статья «{obj.title}» обновлена (v{obj.version_number}).',
-                )
-            return redirect('users:cabinet_materials')
-        messages.error(request, 'Проверьте правильность заполнения полей.')
-    else:
-        form = ArticleForm(instance=article)
-
-    page_title = (
-        'Создание новой статьи' if is_new else f'Редактирование: {article.title}'
-    )
-    context = {
-        'breadcrumbs': build_breadcrumbs(
-            ('Личный кабинет', '/cabinet/'),
-            ('Мои статьи', '/cabinet/materials/'),
-            ('Новая статья' if is_new else 'Редактирование', None),
-        ),
-        'form': form,
-        'article': article,
-        'is_new': is_new,
-        'page_title': page_title,
-    }
-    return render(request, 'users/cabinet_article_form.html', context)
-
-
-@expert_or_admin_required
-def cabinet_article_create_view(request):
-    """Создание новой статьи в личном кабинете эксперта/администратора."""
-    return _handle_article_form(request, article=None)
-
-
-@login_required
-def cabinet_article_edit_view(request, pk):
-    """Редактирование статьи в личном кабинете."""
-    article = get_object_or_404(
-        Article.objects.prefetch_related('attachments', 'tags'),
-        pk=pk,
-    )
-    if not can_edit_article(request.user, article):
-        raise PermissionDenied('Нет прав на редактирование этой статьи.')
-    return _handle_article_form(request, article=article)
-
-
-@login_required
-def cabinet_bookmarks_view(request):
-    """Избранные статьи пользователя с поиском и фильтрацией."""
-    query = request.GET.get('q', '').strip()
-    category_slug = request.GET.get('category', '').strip()
-    industry_slug = request.GET.get('industry', '').strip()
-
-    bookmarks_qs = request.user.bookmarks.select_related(
-        'article__category',
-        'article__industry',
-        'article__author',
-    ).all()
-
-    if query:
-        bookmarks_qs = bookmarks_qs.filter(
-            Q(article__title__icontains=query)
-            | Q(article__summary__icontains=query),
-        )
-    if category_slug:
-        bookmarks_qs = bookmarks_qs.filter(
-            article__category__slug=category_slug,
-        )
-    if industry_slug:
-        bookmarks_qs = bookmarks_qs.filter(
-            article__industry__slug=industry_slug,
-        )
-
-    context = {
-        'breadcrumbs': build_breadcrumbs(
-            ('Личный кабинет', '/cabinet/'),
-            ('Избранные материалы', None),
-        ),
-        'bookmarks': bookmarks_qs,
-        'categories': Category.objects.all(),
-        'industries': Industry.objects.all(),
-        'selected_query': query,
-        'selected_category': category_slug,
-        'selected_industry': industry_slug,
-    }
-    return render(request, 'users/cabinet_bookmarks.html', context)
-
     if request.method == 'POST':
         form = KnowledgeRequestForm(request.POST, request.FILES)
         if form.is_valid():
             req_msg = form.save(commit=False)
             req_msg.user = user
             req_msg.sender_name = user.get_display_name()
-            req_msg.sender_email = user.email or f'{user.username}@dataintsoft.local'
+            req_msg.sender_email = (
+                user.email or f'{user.username}@dataintsoft.local'
+            )
             req_msg.company = user.department
             req_msg.save()
             AuditLog.record(
@@ -501,3 +373,63 @@ def cabinet_bookmarks_view(request):
         'selected_industry': industry_slug,
     }
     return render(request, 'users/cabinet_bookmarks.html', context)
+
+
+@login_required
+def cabinet_notifications_view(request):
+    """Уведомления пользователя с отметкой о прочтении."""
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action == 'mark_all_read':
+            updated = request.user.notifications.filter(
+                is_read=False,
+            ).update(is_read=True)
+            messages.success(
+                request,
+                f'Отмечено как прочитанные: {updated}.',
+            )
+        elif action == 'mark_read':
+            notif_id = request.POST.get('notification_id')
+            if notif_id:
+                request.user.notifications.filter(pk=notif_id).update(
+                    is_read=True,
+                )
+                messages.info(request, 'Уведомление отмечено прочитанным.')
+        elif action == 'mark_selected_read':
+            selected_ids = request.POST.getlist('selected_ids')
+            if selected_ids:
+                updated = request.user.notifications.filter(
+                    pk__in=selected_ids,
+                    is_read=False,
+                ).update(is_read=True)
+                messages.success(
+                    request,
+                    f'Отмечено выбранных уведомлений: {updated}.',
+                )
+            else:
+                messages.warning(request, 'Не выбрано ни одного уведомления.')
+        return redirect('users:cabinet_notifications')
+
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+
+    notifications_qs = request.user.notifications.select_related('sender').all()
+    if query:
+        notifications_qs = notifications_qs.filter(
+            Q(title__icontains=query) | Q(message__icontains=query),
+        )
+    if status == 'unread':
+        notifications_qs = notifications_qs.filter(is_read=False)
+    elif status == 'read':
+        notifications_qs = notifications_qs.filter(is_read=True)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Уведомления', None),
+        ),
+        'notifications': notifications_qs,
+        'selected_query': query,
+        'selected_status': status,
+    }
+    return render(request, 'users/cabinet_notifications.html', context)

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои уведомления — DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    <div class="article-card-header">
+        <div>
+            <h1 class="page-title">Мои уведомления</h1>
+            <p class="section-lead">
+                Оповещения об обновлениях статей, комментариях и сообщениях от
+                администратора системы.
+            </p>
+        </div>
+        {% if unread_notifications_count %}
+            <form method="post" action="{% url 'users:cabinet_notifications' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all_read">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Отметить все прочитанными ({{ unread_notifications_count }})
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <form method="get" action="{% url 'users:cabinet_notifications' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по уведомлениям</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Заголовок или текст..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_status">Статус</label>
+            <select id="id_status" name="status" class="form-control">
+                <option value="">Все уведомления</option>
+                <option value="unread" {% if selected_status == 'unread' %}selected{% endif %}>
+                    Непрочитанные
+                </option>
+                <option value="read" {% if selected_status == 'read' %}selected{% endif %}>
+                    Прочитанные
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Применить</button>
+            <a href="{% url 'users:cabinet_notifications' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if notifications %}
+        <form method="post" action="{% url 'users:cabinet_notifications' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="mark_selected_read">
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Выбор</th>
+                            <th>Заголовок и сообщение</th>
+                            <th>Отправитель</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notif in notifications %}
+                            <tr class="{% if not notif.is_read %}row-unread{% endif %}">
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        name="selected_ids"
+                                        value="{{ notif.pk }}"
+                                        aria-label="Выбрать уведомление {{ notif.title }}"
+                                    >
+                                </td>
+                                <td>
+                                    <strong>{{ notif.title }}</strong><br>
+                                    <span>{{ notif.message }}</span>
+                                    {% if notif.link %}
+                                        <br><a href="{{ notif.link }}">Перейти к материалу</a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if notif.sender %}
+                                        {{ notif.sender.get_display_name }}
+                                    {% else %}
+                                        Система
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if notif.is_read %}
+                                        <span class="badge">Прочитано</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">Новое</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ notif.created_at|date:"d.m.Y H:i" }}</td>
+                                <td>
+                                    {% if not notif.is_read %}
+                                        <button
+                                            type="submit"
+                                            name="notification_id"
+                                            value="{{ notif.pk }}"
+                                            onclick="this.form.querySelector('input[name=action]').value='mark_read'"
+                                            class="btn btn-secondary btn-sm"
+                                        >
+                                            Прочитано
+                                        </button>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-footer">
+                <button type="submit" class="btn btn-secondary btn-sm">
+                    Отметить выбранные прочитанными
+                </button>
+            </div>
+        </form>
+    {% else %}
+        <p class="empty-state">Уведомлений пока нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

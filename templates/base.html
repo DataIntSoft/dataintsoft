@@ -49,6 +49,12 @@
                     <a href="{% url 'users:cabinet' %}" class="btn btn-outline btn-sm">
                         Кабинет ({{ user.get_display_name }})
                     </a>
+                    <a href="{% url 'users:cabinet_notifications' %}" class="btn btn-outline btn-sm">
+                        Уведомления
+                        {% if unread_notifications_count %}
+                            <span class="notif-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
                     {% if user.is_admin_role %}
                         <a href="/admin-panel/" class="btn btn-accent btn-sm">
                             Админ-панель
@@ -261,7 +267,17 @@
                                 Избранное
                             </a>
                         </li>
-                        <li><a href="/cabinet/notifications/">Уведомления</a></li>
+                        <li>
+                            <a
+                                href="{% url 'users:cabinet_notifications' %}"
+                                class="{% if request.resolver_match.url_name == 'cabinet_notifications' %}active{% endif %}"
+                            >
+                                Уведомления
+                                {% if unread_notifications_count %}
+                                    <span class="badge badge-warning">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
                         <li><a href="/cabinet/files/">Мои файлы</a></li>
                         {% if user.is_admin_role %}
                             <li><a href="/admin-panel/">Панель администратора</a></li>

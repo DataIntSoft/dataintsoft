@@ -22,10 +22,10 @@
         Избранное
     </a>
     <a
-        href="/cabinet/notifications/"
+        href="{% url 'users:cabinet_notifications' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_notifications' %}active{% endif %}"
     >
-        Уведомления
+        Уведомления{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
     </a>
     <a
         href="/cabinet/files/"

@@ -29,4 +29,9 @@ urlpatterns = [
         views.cabinet_bookmarks_view,
         name='cabinet_bookmarks',
     ),
+    path(
+        'cabinet/notifications/',
+        views.cabinet_notifications_view,
+        name='cabinet_notifications',
+    ),
 ]
