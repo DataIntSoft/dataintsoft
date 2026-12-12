@@ -245,7 +245,14 @@
                                 Личный кабинет
                             </a>
                         </li>
-                        <li><a href="/cabinet/materials/">Мои материалы</a></li>
+                        <li>
+                            <a
+                                href="{% url 'users:cabinet_materials' %}"
+                                class="{% if request.resolver_match.url_name == 'cabinet_materials' %}active{% endif %}"
+                            >
+                                Мои материалы
+                            </a>
+                        </li>
                         <li><a href="/cabinet/bookmarks/">Избранное</a></li>
                         <li><a href="/cabinet/notifications/">Уведомления</a></li>
                         <li><a href="/cabinet/files/">Мои файлы</a></li>

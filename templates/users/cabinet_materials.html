@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if is_author_role %}Мои статьи{% else %}Мои обращения{% endif %} — DataIntSoft
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/cabinet_nav.html' %}
+
+    {% if is_author_role %}
+        <div class="article-card-header">
+            <div>
+                <h1 class="page-title">Мои статьи и черновики</h1>
+                <p class="section-lead">
+                    Управление публикациями, черновиками и статусами материалов,
+                    подготовленных вами в базе знаний.
+                </p>
+            </div>
+            <a href="/cabinet/article/create/" class="btn btn-primary btn-sm">
+                Создать статью
+            </a>
+        </div>
+    {% else %}
+        <h1 class="page-title">Мои запросы и обращения</h1>
+        <p class="section-lead">
+            Отправка запросов на подготовку материалов или консультаций по ПО и
+            отслеживание статуса их рассмотрения.
+        </p>
+    {% endif %}
+
+    <form method="get" action="{% url 'users:cabinet_materials' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Поиск по заголовку или описанию..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_status">Статус</label>
+            <select id="id_status" name="status" class="form-control">
+                <option value="">Все статусы</option>
+                {% for value, label in status_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Применить</button>
+            <a href="{% url 'users:cabinet_materials' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+{% if is_author_role %}
+    <section class="card">
+        {% if articles %}
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Заголовок</th>
+                            <th>Категория</th>
+                            <th>Статус</th>
+                            <th>Доступ</th>
+                            <th>Версия</th>
+                            <th>Обновлено</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for article in articles %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'knowledge:article_detail' article.slug %}">
+                                        <strong>{{ article.title }}</strong>
+                                    </a>
+                                </td>
+                                <td>{{ article.category.name }}</td>
+                                <td>
+                                    <span class="badge {% if article.status == 'published' %}badge-success{% elif article.status == 'draft' %}badge-warning{% else %}badge-info{% endif %}">
+                                        {{ article.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ article.get_access_level_display }}</td>
+                                <td>v{{ article.version_number }}</td>
+                                <td>{{ article.updated_at|date:"d.m.Y" }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a
+                                            href="/cabinet/article/{{ article.pk }}/edit/"
+                                            class="btn btn-secondary btn-sm"
+                                        >
+                                            Редактировать
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">
+                Статьи не найдены. Вы можете создать новый материал для базы знаний.
+            </p>
+        {% endif %}
+    </section>
+{% else %}
+    <section class="card">
+        <h2 class="section-title">Новый запрос в базу знаний</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="{{ form.topic.id_for_label }}">{{ form.topic.label }} *</label>
+                    {{ form.topic }}
+                    {% if form.topic.errors %}
+                        <div class="field-errors">{{ form.topic.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }} *</label>
+                    {{ form.subject }}
+                    {% if form.subject.errors %}
+                        <div class="field-errors">{{ form.subject.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.message.id_for_label }}">{{ form.message.label }} *</label>
+                {{ form.message }}
+                {% if form.message.errors %}
+                    <div class="field-errors">{{ form.message.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.attachment.id_for_label }}">{{ form.attachment.label }}</label>
+                {{ form.attachment }}
+                {% if form.attachment.errors %}
+                    <div class="field-errors">{{ form.attachment.errors }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm">Отправить запрос</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">История моих обращений</h2>
+        {% if requests_list %}
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Тема</th>
+                            <th>Тип</th>
+                            <th>Статус</th>
+                            <th>Ответственный</th>
+                            <th>Ответ</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in requests_list %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.subject }}</strong><br>
+                                    <span class="article-views">{{ item.message|truncatechars:100 }}</span>
+                                </td>
+                                <td>{{ item.get_topic_display }}</td>
+                                <td>
+                                    <span class="badge {% if item.status == 'resolved' or item.status == 'closed' %}badge-success{% elif item.status == 'in_progress' %}badge-info{% else %}badge-warning{% endif %}">
+                                        {{ item.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if item.assigned_to %}
+                                        {{ item.assigned_to.get_display_name }}
+                                    {% else %}
+                                        Не назначен
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.admin_reply|default:"Ожидает ответа" }}</td>
+                                <td>{{ item.created_at|date:"d.m.Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">У вас пока нет отправленных запросов.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

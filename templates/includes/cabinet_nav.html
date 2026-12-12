@@ -6,7 +6,7 @@
         Профиль и сводка
     </a>
     <a
-        href="/cabinet/materials/"
+        href="{% url 'users:cabinet_materials' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'cabinet_materials' %}active{% endif %}"
     >
         {% if user.is_admin_role or user.is_expert_role %}

@@ -9,4 +9,9 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register_view, name='register'),
     path('cabinet/', views.cabinet_overview_view, name='cabinet'),
+    path(
+        'cabinet/materials/',
+        views.cabinet_materials_view,
+        name='cabinet_materials',
+    ),
 ]

@@ -3,6 +3,9 @@ import os
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
+from core.models import FeedbackMessage
+from core.validators import validate_uploaded_file
+
 from .models import User
 
 
@@ -116,3 +119,33 @@ class ProfileUpdateForm(forms.ModelForm):
                 'Размер изображения не должен превышать 5 МБ.',
             )
         return avatar
+
+
+class KnowledgeRequestForm(forms.ModelForm):
+    """Форма подачи запроса на материалы или консультацию из кабинета."""
+
+    class Meta:
+        model = FeedbackMessage
+        fields = ('topic', 'subject', 'message', 'attachment')
+        widgets = {
+            'topic': forms.Select(attrs={'class': 'form-control'}),
+            'subject': forms.TextInput(
+                attrs={
+                    'class': 'form-control',
+                    'placeholder': 'Тема запроса (например: инструкция по ETL)',
+                },
+            ),
+            'message': forms.Textarea(
+                attrs={
+                    'class': 'form-control',
+                    'rows': 4,
+                    'placeholder': 'Опишите, какой материал или помощь требуется...',
+                },
+            ),
+            'attachment': forms.ClearableFileInput(
+                attrs={'class': 'form-control'},
+            ),
+        }
+
+    def clean_attachment(self):
+        return validate_uploaded_file(self.cleaned_data.get('attachment'))

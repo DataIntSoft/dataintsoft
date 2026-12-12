@@ -1,15 +1,23 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
-from core.models import AuditLog, Notification
+from core.models import AuditLog, FeedbackMessage, Notification
+from knowledge.models import Article
 
-from .forms import LoginForm, ProfileUpdateForm, RegisterForm
+from .forms import (
+    KnowledgeRequestForm,
+    LoginForm,
+    ProfileUpdateForm,
+    RegisterForm,
+)
 from .models import User
+from .permissions import can_create_article
 
 
 def login_view(request):
@@ -147,3 +155,82 @@ def cabinet_overview_view(request):
         'feedback_count': user.feedback_messages.count(),
     }
     return render(request, 'users/cabinet_overview.html', context)
+
+
+@login_required
+def cabinet_materials_view(request):
+    """Раздел личного кабинета: статьи эксперта или заявки сотрудника/клиента."""
+    user = request.user
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+    is_author_role = can_create_article(user)
+
+    if is_author_role:
+        items_qs = user.articles.select_related('category', 'industry').all()
+        if query:
+            items_qs = items_qs.filter(
+                Q(title__icontains=query) | Q(summary__icontains=query),
+            )
+        if status:
+            items_qs = items_qs.filter(status=status)
+
+        context = {
+            'breadcrumbs': build_breadcrumbs(
+                ('Личный кабинет', '/cabinet/'),
+                ('Мои статьи', None),
+            ),
+            'is_author_role': True,
+            'articles': items_qs,
+            'status_choices': Article.STATUS_CHOICES,
+            'selected_query': query,
+            'selected_status': status,
+        }
+        return render(request, 'users/cabinet_materials.html', context)
+
+    if request.method == 'POST':
+        form = KnowledgeRequestForm(request.POST, request.FILES)
+        if form.is_valid():
+            req_msg = form.save(commit=False)
+            req_msg.user = user
+            req_msg.sender_name = user.get_display_name()
+            req_msg.sender_email = user.email or f'{user.username}@dataintsoft.local'
+            req_msg.company = user.department
+            req_msg.save()
+            AuditLog.record(
+                request=request,
+                action='Подан запрос из кабинета',
+                object_type='FeedbackMessage',
+                object_repr=req_msg.subject,
+            )
+            messages.success(
+                request,
+                'Запрос успешно отправлен и добавлен в список ваших обращений.',
+            )
+            return redirect('users:cabinet_materials')
+        messages.error(request, 'Проверьте правильность заполнения формы запроса.')
+    else:
+        form = KnowledgeRequestForm(
+            initial={'topic': FeedbackMessage.TOPIC_KNOWLEDGE},
+        )
+
+    requests_qs = user.feedback_messages.select_related('assigned_to').all()
+    if query:
+        requests_qs = requests_qs.filter(
+            Q(subject__icontains=query) | Q(message__icontains=query),
+        )
+    if status:
+        requests_qs = requests_qs.filter(status=status)
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Личный кабинет', '/cabinet/'),
+            ('Мои обращения и запросы', None),
+        ),
+        'is_author_role': False,
+        'requests_list': requests_qs,
+        'status_choices': FeedbackMessage.STATUS_CHOICES,
+        'form': form,
+        'selected_query': query,
+        'selected_status': status,
+    }
+    return render(request, 'users/cabinet_materials.html', context)
