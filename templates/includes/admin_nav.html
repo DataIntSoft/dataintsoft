@@ -6,7 +6,7 @@
         Дашборд
     </a>
     <a
-        href="/admin-panel/articles/"
+        href="{% url 'admin_panel:articles' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'articles' %}active{% endif %}"
     >
         Статьи и модерация

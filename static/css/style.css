@@ -751,6 +751,18 @@ a:hover {
     background-color: #fefce8;
 }
 
+.inline-status-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.form-control-sm {
+    padding: 5px 8px;
+    font-size: 13px;
+    min-width: 130px;
+}
+
 /* Glossary alphabet */
 .alphabet-bar {
     display: flex;
