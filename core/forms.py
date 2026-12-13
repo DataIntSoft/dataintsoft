@@ -48,7 +48,9 @@ class FeedbackForm(forms.ModelForm):
                 attrs={
                     'class': 'form-control',
                     'rows': 5,
-                    'placeholder': 'Опишите ваш вопрос, предложение или запрос...',
+                    'placeholder': (
+                        'Опишите ваш вопрос, предложение или запрос...'
+                    ),
                 },
             ),
             'attachment': forms.ClearableFileInput(

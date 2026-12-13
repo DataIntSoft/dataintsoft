@@ -172,7 +172,7 @@ def cabinet_overview_view(request):
 
 @login_required
 def cabinet_materials_view(request):
-    """Раздел личного кабинета: статьи эксперта или заявки сотрудника/клиента."""
+    """Личный кабинет: статьи эксперта или заявки сотрудника/клиента."""
     user = request.user
     query = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').strip()
@@ -231,10 +231,15 @@ def cabinet_materials_view(request):
             )
             messages.success(
                 request,
-                'Запрос успешно отправлен и добавлен в список ваших обращений.',
+                (
+                    'Запрос успешно отправлен и добавлен '
+                    'в список ваших обращений.'
+                ),
             )
             return redirect('users:cabinet_materials')
-        messages.error(request, 'Проверьте правильность заполнения формы запроса.')
+        messages.error(
+            request, 'Проверьте правильность заполнения формы запроса.',
+        )
     else:
         form = KnowledgeRequestForm(
             initial={'topic': FeedbackMessage.TOPIC_KNOWLEDGE},
@@ -317,7 +322,9 @@ def _handle_article_form(request, article=None):
         form = ArticleForm(instance=article)
 
     page_title = (
-        'Создание новой статьи' if is_new else f'Редактирование: {article.title}'
+        'Создание новой статьи'
+        if is_new
+        else f'Редактирование: {article.title}'
     )
     context = {
         'breadcrumbs': build_breadcrumbs(
@@ -439,7 +446,9 @@ def cabinet_notifications_view(request):
     query = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').strip()
 
-    notifications_qs = request.user.notifications.select_related('sender').all()
+    notifications_qs = request.user.notifications.select_related(
+        'sender',
+    ).all()
     if query:
         notifications_qs = notifications_qs.filter(
             Q(title__icontains=query) | Q(message__icontains=query),

@@ -196,7 +196,10 @@ def save_article_with_version(
         Notification.objects.create(
             recipient_id=recipient_id,
             sender=editor,
-            title=f'Обновлена статья «{article.title}» (v{article.version_number})',
+            title=(
+                f'Обновлена статья «{article.title}» '
+                f'(v{article.version_number})'
+            ),
             message=(
                 f'Редактор {editor.get_display_name()} обновил(а) материал. '
                 f'Комментарий: {change_note or "актуализация текста"}.'

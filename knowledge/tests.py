@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from knowledge.models import Article, Attachment, Bookmark, Comment
+from knowledge.models import Attachment, Bookmark, Comment
 
 
 class KnowledgeAccessAndExportTests(TestCase):
@@ -53,7 +53,10 @@ class KnowledgeAccessAndExportTests(TestCase):
             403,
         )
 
-        self.client.login(username='employee_sokolova', password='StaffPass123!')
+        self.client.login(
+            username='employee_sokolova',
+            password='StaffPass123!',
+        )
         self.assertEqual(
             self.client.get(f'/knowledge/{internal_slug}/').status_code,
             200,
@@ -126,7 +129,9 @@ class KnowledgeAccessAndExportTests(TestCase):
 
         self.client.login(username='client_petrov', password='ClientPass123!')
         self.assertEqual(
-            self.client.get(reverse('knowledge:articles_export_xlsx')).status_code,
+            self.client.get(
+                reverse('knowledge:articles_export_xlsx'),
+            ).status_code,
             403,
         )
         prod_xlsx = self.client.get(reverse('knowledge:products_export_xlsx'))

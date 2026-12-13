@@ -16,7 +16,13 @@ class CustomUserAdmin(UserAdmin):
         'is_active',
     )
     list_filter = ('role', 'is_active', 'is_staff')
-    search_fields = ('username', 'email', 'first_name', 'last_name', 'department')
+    search_fields = (
+        'username',
+        'email',
+        'first_name',
+        'last_name',
+        'department',
+    )
     fieldsets = UserAdmin.fieldsets + (
         (
             'Профиль DataIntSoft',

@@ -117,7 +117,9 @@ class AuthAndCabinetTests(TestCase):
                     'category': cat.pk,
                     'industry': ind.pk,
                     'summary': 'Порядок переноса старых данных.',
-                    'content': 'Шаг 1. Проверка зависимостей.\nШаг 2. Выгрузка.',
+                    'content': (
+                        'Шаг 1. Проверка зависимостей.\nШаг 2. Выгрузка.'
+                    ),
                     'status': Article.STATUS_PUBLISHED,
                     'access_level': Article.ACCESS_PUBLIC,
                     'change_note': 'Добавлен второй шаг',

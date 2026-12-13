@@ -1,5 +1,6 @@
 from io import BytesIO
 
+from django.http import HttpResponse
 from docx import Document
 from docx.shared import Pt, RGBColor
 from openpyxl import Workbook
@@ -71,8 +72,9 @@ def export_article_to_docx(article):
     if attachments:
         doc.add_heading('Прикреплённые файлы', level=2)
         for att in attachments:
+            size_label = att.get_readable_size()
             doc.add_paragraph(
-                f'{att.title} ({att.file_ext.upper()}, {att.get_readable_size()})',
+                f'{att.title} ({att.file_ext.upper()}, {size_label})',
                 style='List Bullet',
             )
 
@@ -98,7 +100,8 @@ def export_article_to_docx(article):
 
     footer_p = doc.add_paragraph()
     footer_run = footer_p.add_run(
-        'Документ сформирован автоматически в системе DataIntSoft Knowledge Hub.',
+        'Документ сформирован автоматически в системе '
+        'DataIntSoft Knowledge Hub.',
     )
     footer_run.font.size = Pt(9)
     footer_run.font.color.rgb = RGBColor(107, 114, 128)
@@ -221,7 +224,9 @@ def export_products_to_xlsx(products):
     ]
     rows = []
     for prod in products:
-        industries_text = ', '.join(i.name for i in prod.industries.all()) or '—'
+        industries_text = (
+            ', '.join(i.name for i in prod.industries.all()) or '—'
+        )
         rows.append(
             [
                 prod.name,
@@ -266,3 +271,31 @@ def export_users_to_xlsx(users):
             ],
         )
     return _build_styled_workbook('Пользователи', headers, rows)
+
+
+def _build_file_response(buffer, content_type, filename):
+    """Формирует HTTP-ответ для скачивания бинарного файла."""
+    response = HttpResponse(buffer.getvalue(), content_type=content_type)
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
+
+
+def build_docx_response(buffer, filename):
+    """Возвращает HTTP-ответ с документом Word (.docx)."""
+    return _build_file_response(
+        buffer,
+        (
+            'application/vnd.openxmlformats-officedocument.'
+            'wordprocessingml.document'
+        ),
+        filename,
+    )
+
+
+def build_xlsx_response(buffer, filename):
+    """Возвращает HTTP-ответ с таблицей Excel (.xlsx)."""
+    return _build_file_response(
+        buffer,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        filename,
+    )

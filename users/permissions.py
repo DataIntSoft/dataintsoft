@@ -28,7 +28,9 @@ def role_required(*roles):
                     request,
                     'Для доступа к этому разделу необходимо войти в систему.',
                 )
-                return redirect(f'{resolve_url(settings.LOGIN_URL)}?next={request.path}')
+                return redirect(
+                    f'{resolve_url(settings.LOGIN_URL)}?next={request.path}',
+                )
             if not user_has_role(request.user, roles):
                 raise PermissionDenied(
                     'Недостаточно прав для доступа к этому разделу.',
@@ -70,7 +72,9 @@ class RoleRequiredMixin:
                 request,
                 'Для доступа к этому разделу необходимо войти в систему.',
             )
-            return redirect(f'{resolve_url(settings.LOGIN_URL)}?next={request.path}')
+            return redirect(
+                f'{resolve_url(settings.LOGIN_URL)}?next={request.path}',
+            )
         if not user_has_role(request.user, self.allowed_roles):
             raise PermissionDenied(
                 'Недостаточно прав для доступа к этому разделу.',

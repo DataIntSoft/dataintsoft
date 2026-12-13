@@ -64,7 +64,9 @@ class PublicPagesAndFeedbackTests(TestCase):
                 },
             )
             self.assertEqual(resp_bad.status_code, 200)
-            self.assertIn('Недопустимый формат', resp_bad.content.decode('utf-8'))
+            self.assertIn(
+                'Недопустимый формат', resp_bad.content.decode('utf-8'),
+            )
 
             ok_file = SimpleUploadedFile('notes.txt', b'sample content')
             resp_ok = self.client.post(
@@ -81,12 +83,16 @@ class PublicPagesAndFeedbackTests(TestCase):
                 follow=True,
             )
             self.assertEqual(resp_ok.status_code, 200)
-            self.assertIn('успешно отправлено', resp_ok.content.decode('utf-8'))
+            self.assertIn(
+                'успешно отправлено', resp_ok.content.decode('utf-8'),
+            )
             self.assertTrue(
                 FeedbackMessage.objects.filter(
                     subject='Вопрос по DIS DataHub',
                 ).exists(),
             )
             self.assertTrue(
-                AuditLog.objects.filter(action='Отправлено обращение').exists(),
+                AuditLog.objects.filter(
+                    action='Отправлено обращение',
+                ).exists(),
             )

@@ -116,10 +116,14 @@ class AdminPanelTests(TestCase):
 
         used_cat = Category.objects.first()
         resp_prot = self.client.post(
-            reverse('admin_panel:taxonomy_delete', args=['category', used_cat.pk]),
+            reverse(
+                'admin_panel:taxonomy_delete', args=['category', used_cat.pk],
+            ),
             follow=True,
         )
-        self.assertIn('используется в статьях', resp_prot.content.decode('utf-8'))
+        self.assertIn(
+            'используется в статьях', resp_prot.content.decode('utf-8'),
+        )
 
         fb = FeedbackMessage.objects.first()
         self.client.post(

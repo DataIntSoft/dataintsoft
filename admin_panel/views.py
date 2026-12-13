@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, ProtectedError, Q
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -9,7 +8,11 @@ from django.views.decorators.http import require_POST
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
 from core.utils import resolve_sort
-from knowledge.exporters import export_articles_to_xlsx, export_users_to_xlsx
+from knowledge.exporters import (
+    build_xlsx_response,
+    export_articles_to_xlsx,
+    export_users_to_xlsx,
+)
 from knowledge.models import (
     Article,
     Attachment,
@@ -177,7 +180,10 @@ def article_status_view(request, pk):
     )
     messages.success(
         request,
-        f'Статус статьи «{article.title}» изменён на «{article.get_status_display()}».',
+        (
+            f'Статус статьи «{article.title}» изменён '
+            f'на «{article.get_status_display()}».'
+        ),
     )
     return redirect('admin_panel:articles')
 
@@ -214,7 +220,10 @@ def articles_bulk_view(request):
                     recipient=art.author,
                     sender=request.user,
                     title=f'Статья «{art.title}» опубликована',
-                    message='Администратор опубликовал ваш материал в базе знаний.',
+                    message=(
+                        'Администратор опубликовал ваш материал '
+                        'в базе знаний.'
+                    ),
                     level=Notification.LEVEL_SUCCESS,
                     link=f'/knowledge/{art.slug}/',
                 )
@@ -227,7 +236,10 @@ def articles_bulk_view(request):
     elif bulk_action in ('set_public', 'set_client', 'set_internal'):
         access_map = {
             'set_public': (Article.ACCESS_PUBLIC, 'Публичный'),
-            'set_client': (Article.ACCESS_CLIENT, 'Для клиентов и сотрудников'),
+            'set_client': (
+                Article.ACCESS_CLIENT,
+                'Для клиентов и сотрудников',
+            ),
             'set_internal': (Article.ACCESS_INTERNAL, 'Внутренний'),
         }
         new_access, label = access_map[bulk_action]
@@ -248,17 +260,10 @@ def articles_bulk_view(request):
             object_type='Article',
             object_repr=f'Выбрано статей: {count}',
         )
-        response = HttpResponse(
-            buffer.getvalue(),
-            content_type=(
-                'application/vnd.openxmlformats-officedocument.'
-                'spreadsheetml.sheet'
-            ),
+        return build_xlsx_response(
+            buffer,
+            'dataintsoft_selected_articles.xlsx',
         )
-        response['Content-Disposition'] = (
-            'attachment; filename="dataintsoft_selected_articles.xlsx"'
-        )
-        return response
     else:
         messages.error(request, 'Выберите действие из списка.')
         return redirect('admin_panel:articles')
@@ -372,7 +377,10 @@ def user_role_view(request, pk):
     )
     messages.success(
         request,
-        f'Роль пользователя {target.username} изменена на «{target.get_role_display()}».',
+        (
+            f'Роль пользователя {target.username} изменена '
+            f'на «{target.get_role_display()}».'
+        ),
     )
     return redirect('admin_panel:users')
 
@@ -418,14 +426,19 @@ def users_bulk_view(request):
         if request.user.pk in selected_ids:
             messages.warning(
                 request,
-                f'Заблокировано пользователей: {count} (текущий админ пропущен).',
+                (
+                    f'Заблокировано пользователей: {count} '
+                    '(текущий админ пропущен).'
+                ),
             )
         else:
             messages.success(request, f'Заблокировано пользователей: {count}.')
     elif bulk_action == 'notify':
         title = request.POST.get('notif_title', '').strip()
         body = request.POST.get('notif_message', '').strip()
-        level = request.POST.get('notif_level', Notification.LEVEL_INFO).strip()
+        level = request.POST.get(
+            'notif_level', Notification.LEVEL_INFO,
+        ).strip()
         if level not in dict(Notification.LEVEL_CHOICES):
             level = Notification.LEVEL_INFO
 
@@ -757,7 +770,9 @@ def feedback_bulk_view(request):
 
     now = timezone.now()
     if bulk_action == 'mark_in_progress':
-        queryset.update(status=FeedbackMessage.STATUS_IN_PROGRESS, updated_at=now)
+        queryset.update(
+            status=FeedbackMessage.STATUS_IN_PROGRESS, updated_at=now,
+        )
         action_label = 'Массовый перевод обращений в работу'
         msg = f'Переведено в работу обращений: {count}.'
     elif bulk_action == 'mark_resolved':
@@ -779,8 +794,13 @@ def feedback_bulk_view(request):
             messages.error(request, 'Выберите ответственного специалиста.')
             return redirect('admin_panel:feedback')
         queryset.update(assigned_to=assignee, updated_at=now)
-        action_label = f'Массовое назначение ответственного ({assignee.username})'
-        msg = f'Назначен ответственный ({assignee.get_display_name()}) для обращений: {count}.'
+        action_label = (
+            f'Массовое назначение ответственного ({assignee.username})'
+        )
+        msg = (
+            f'Назначен ответственный ({assignee.get_display_name()}) '
+            f'для обращений: {count}.'
+        )
     else:
         messages.error(request, 'Выберите массовое действие.')
         return redirect('admin_panel:feedback')
@@ -819,7 +839,9 @@ def audit_view(request):
     ext = request.GET.get('ext', '').strip().lower()
     visibility = request.GET.get('visibility', '').strip()
 
-    files_qs = Attachment.objects.select_related('article', 'uploaded_by').all()
+    files_qs = Attachment.objects.select_related(
+        'article', 'uploaded_by',
+    ).all()
     if file_q:
         files_qs = files_qs.filter(
             Q(title__icontains=file_q)
@@ -933,14 +955,4 @@ def users_export_xlsx_view(request):
         object_type='User',
         object_repr=f'Пользователей: {users_qs.count()}',
     )
-    response = HttpResponse(
-        buffer.getvalue(),
-        content_type=(
-            'application/vnd.openxmlformats-officedocument.'
-            'spreadsheetml.sheet'
-        ),
-    )
-    response['Content-Disposition'] = (
-        'attachment; filename="dataintsoft_users.xlsx"'
-    )
-    return response
+    return build_xlsx_response(buffer, 'dataintsoft_users.xlsx')

@@ -16,7 +16,9 @@ class CommentForm(forms.ModelForm):
                 attrs={
                     'class': 'form-control',
                     'rows': 3,
-                    'placeholder': 'Введите комментарий или вопрос к материалу...',
+                    'placeholder': (
+                        'Введите комментарий или вопрос к материалу...'
+                    ),
                 },
             ),
         }
@@ -40,21 +42,27 @@ class AttachmentUploadForm(forms.ModelForm):
             'title': forms.TextInput(
                 attrs={
                     'class': 'form-control',
-                    'placeholder': 'Например: Регламент резервного копирования',
+                    'placeholder': (
+                        'Например: Регламент резервного копирования'
+                    ),
                 },
             ),
             'article': forms.Select(attrs={'class': 'form-control'}),
             'file': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
-    def __init__(self, *args, articles_qs=None, include_article=True, **kwargs):
+    def __init__(
+        self, *args, articles_qs=None, include_article=True, **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         if not include_article:
             self.fields.pop('article')
         elif articles_qs is not None:
             self.fields['article'].queryset = articles_qs
             self.fields['article'].required = False
-            self.fields['article'].empty_label = 'Без привязки к статье (общий ресурс)'
+            self.fields['article'].empty_label = (
+                'Без привязки к статье (общий ресурс)'
+            )
 
     def clean_file(self):
         return validate_uploaded_file(self.cleaned_data.get('file'))

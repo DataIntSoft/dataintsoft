@@ -100,7 +100,11 @@ class SoftwareProduct(models.Model):
         max_length=150,
         default='ООО «Дата Интегрейшн Софтвер»',
     )
-    version = models.CharField('Актуальная версия', max_length=40, default='1.0')
+    version = models.CharField(
+        'Актуальная версия',
+        max_length=40,
+        default='1.0',
+    )
     status = models.CharField(
         'Статус',
         max_length=20,

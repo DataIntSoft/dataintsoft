@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+# Приложение использует модели из core, knowledge и users.

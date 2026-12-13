@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
-from django.http import FileResponse, HttpResponse, JsonResponse
+from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -17,6 +17,8 @@ from core.utils import resolve_sort
 from users.permissions import can_edit_article, staff_required
 
 from .exporters import (
+    build_docx_response,
+    build_xlsx_response,
     export_article_to_docx,
     export_articles_to_xlsx,
     export_products_to_xlsx,
@@ -149,7 +151,10 @@ def article_detail_view(request, slug):
 
     breadcrumbs = build_breadcrumbs(
         ('База знаний', '/knowledge/'),
-        (article.category.name, f'/knowledge/?category={article.category.slug}'),
+        (
+            article.category.name,
+            f'/knowledge/?category={article.category.slug}',
+        ),
         (article.title, None),
     )
 
@@ -704,7 +709,14 @@ def global_search_view(request):
     scope = request.GET.get('scope', 'all').strip()
     industry_slug = request.GET.get('industry', '').strip()
 
-    valid_scopes = {'all', 'articles', 'products', 'documents', 'glossary', 'faq'}
+    valid_scopes = {
+        'all',
+        'articles',
+        'products',
+        'documents',
+        'glossary',
+        'faq',
+    }
     if scope not in valid_scopes:
         scope = 'all'
 
@@ -790,7 +802,14 @@ def global_search_view(request):
         'faqs': faqs,
         'total_results': total_results,
         'popular_articles': popular_articles,
-        'quick_queries': ['PostgreSQL', 'ETL', 'MDM', 'DWH', '152-ФЗ', 'DataHub'],
+        'quick_queries': [
+            'PostgreSQL',
+            'ETL',
+            'MDM',
+            'DWH',
+            '152-ФЗ',
+            'DataHub',
+        ],
     }
     return render(request, 'knowledge/search.html', context)
 
@@ -825,18 +844,7 @@ def article_export_docx_view(request, slug):
         object_type='Article',
         object_repr=article.title,
     )
-
-    response = HttpResponse(
-        buffer.getvalue(),
-        content_type=(
-            'application/vnd.openxmlformats-officedocument.'
-            'wordprocessingml.document'
-        ),
-    )
-    response['Content-Disposition'] = (
-        f'attachment; filename="{article.slug}.docx"'
-    )
-    return response
+    return build_docx_response(buffer, f'{article.slug}.docx')
 
 
 @staff_required
@@ -859,18 +867,7 @@ def article_list_export_xlsx_view(request):
         object_type='Article',
         object_repr=f'Записей: {articles_qs.count()}',
     )
-
-    response = HttpResponse(
-        buffer.getvalue(),
-        content_type=(
-            'application/vnd.openxmlformats-officedocument.'
-            'spreadsheetml.sheet'
-        ),
-    )
-    response['Content-Disposition'] = (
-        'attachment; filename="dataintsoft_articles.xlsx"'
-    )
-    return response
+    return build_xlsx_response(buffer, 'dataintsoft_articles.xlsx')
 
 
 @login_required
@@ -913,15 +910,4 @@ def product_list_export_xlsx_view(request):
         object_type='SoftwareProduct',
         object_repr=f'Продуктов: {len(products)}',
     )
-
-    response = HttpResponse(
-        buffer.getvalue(),
-        content_type=(
-            'application/vnd.openxmlformats-officedocument.'
-            'spreadsheetml.sheet'
-        ),
-    )
-    response['Content-Disposition'] = (
-        'attachment; filename="dataintsoft_products.xlsx"'
-    )
-    return response
+    return build_xlsx_response(buffer, 'dataintsoft_products.xlsx')

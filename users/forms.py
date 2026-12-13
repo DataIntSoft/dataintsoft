@@ -63,7 +63,7 @@ class RegisterForm(UserCreationForm):
         email = self.cleaned_data['email'].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
-                'Пользователь с таким адресом электронной почты уже зарегистрирован.',
+                'Пользователь с таким e-mail уже зарегистрирован.',
             )
         return email
 
@@ -132,14 +132,14 @@ class KnowledgeRequestForm(forms.ModelForm):
             'subject': forms.TextInput(
                 attrs={
                     'class': 'form-control',
-                    'placeholder': 'Тема запроса (например: инструкция по ETL)',
+                    'placeholder': 'Тема запроса (например: ETL)',
                 },
             ),
             'message': forms.Textarea(
                 attrs={
                     'class': 'form-control',
                     'rows': 4,
-                    'placeholder': 'Опишите, какой материал или помощь требуется...',
+                    'placeholder': 'Опишите, какой материал требуется...',
                 },
             ),
             'attachment': forms.ClearableFileInput(
