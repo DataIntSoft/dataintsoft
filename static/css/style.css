@@ -162,10 +162,10 @@ a:hover {
 .top-nav-inner {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 4px;
-    overflow-x: auto;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    padding-top: 6px;
+    padding-bottom: 6px;
 }
 
 .top-nav-link {
@@ -381,6 +381,10 @@ a:hover {
     padding: 20px;
     box-shadow: var(--shadow);
     margin-bottom: 18px;
+}
+
+.auth-card {
+    max-width: 780px;
 }
 
 .page-title {
@@ -1046,6 +1050,7 @@ a:hover {
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
@@ -1157,4 +1162,54 @@ a:hover {
         max-width: 100%;
         flex-basis: 100%;
     }
+
+    .filter-field {
+        min-width: 100%;
+    }
+
+    .filter-actions {
+        width: 100%;
+    }
+
+    .bulk-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bulk-bar select {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .card {
+        padding: 14px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cabinet-tab {
+        font-size: 13px;
+        padding: 6px 10px;
+    }
+
+    .header-auth {
+        width: 100%;
+    }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }

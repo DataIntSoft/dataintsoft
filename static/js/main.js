@@ -7,6 +7,13 @@ document.addEventListener('DOMContentLoaded', function () {
             var isOpen = sidebarNav.classList.toggle('is-open');
             menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && sidebarNav.classList.contains('is-open')) {
+                sidebarNav.classList.remove('is-open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
     }
 
     var flashMessages = document.querySelectorAll('.flash-message');
