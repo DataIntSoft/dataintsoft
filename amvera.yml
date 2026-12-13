@@ -1,5 +1,5 @@
 meta:
-  environment: python3
+  environment: python
   toolchain:
     name: pip
     version: "3.10"
