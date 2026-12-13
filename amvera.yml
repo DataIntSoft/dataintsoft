@@ -1,5 +1,5 @@
 meta:
-  environment: python
+  environment: python3
   toolchain:
     name: pip
     version: "3.10"
@@ -12,7 +12,16 @@ run:
   persistenceMount: /data
   containerPort: 8000
   command: >-
-    sh -c "python manage.py collectstatic --noinput &&
-    python manage.py migrate --noinput &&
-    python manage.py seed_data &&
-    gunicorn dataintsoft_km.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    sh -c "set -eux;
+    pwd;
+    command -v python || true;
+    python --version || true;
+    python manage.py check;
+    python manage.py collectstatic --noinput;
+    python manage.py migrate --noinput;
+    python manage.py seed_data;
+    exec gunicorn dataintsoft_km.wsgi:application
+    --bind 0.0.0.0:8000
+    --workers 2
+    --access-logfile -
+    --error-logfile -"
