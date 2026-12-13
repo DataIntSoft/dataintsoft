@@ -723,3 +723,130 @@ def feedback_bulk_view(request):
     )
     messages.success(request, msg)
     return redirect('admin_panel:feedback')
+
+
+@admin_required
+def audit_view(request):
+    """Журнал аудита действий и контроль загруженных файлов."""
+    query = request.GET.get('q', '').strip()
+    user_id = request.GET.get('user_id', '').strip()
+    object_type = request.GET.get('object_type', '').strip()
+
+    logs_qs = AuditLog.objects.select_related('user').all()
+    if query:
+        logs_qs = logs_qs.filter(
+            Q(action__icontains=query)
+            | Q(object_repr__icontains=query)
+            | Q(details__icontains=query)
+            | Q(user__username__icontains=query),
+        )
+    if user_id.isdigit():
+        logs_qs = logs_qs.filter(user_id=int(user_id))
+    if object_type:
+        logs_qs = logs_qs.filter(object_type=object_type)
+
+    file_q = request.GET.get('file_q', '').strip()
+    ext = request.GET.get('ext', '').strip().lower()
+    visibility = request.GET.get('visibility', '').strip()
+
+    files_qs = Attachment.objects.select_related('article', 'uploaded_by').all()
+    if file_q:
+        files_qs = files_qs.filter(
+            Q(title__icontains=file_q)
+            | Q(article__title__icontains=file_q)
+            | Q(uploaded_by__username__icontains=file_q),
+        )
+    if ext:
+        files_qs = files_qs.filter(file_ext=ext)
+    if visibility == 'public':
+        files_qs = files_qs.filter(is_public=True)
+    elif visibility == 'private':
+        files_qs = files_qs.filter(is_public=False)
+
+    total_bytes = sum(f.file_size or 0 for f in files_qs)
+    if total_bytes < 1024:
+        total_size_display = f'{total_bytes} Б'
+    elif total_bytes < 1024 * 1024:
+        total_size_display = f'{total_bytes / 1024:.1f} КБ'
+    else:
+        total_size_display = f'{total_bytes / (1024 * 1024):.1f} МБ'
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Панель администратора', '/admin-panel/'),
+            ('Журнал аудита и файлы', None),
+        ),
+        'logs': logs_qs[:100],
+        'users_filter': User.objects.order_by('username'),
+        'object_types': (
+            AuditLog.objects.exclude(object_type='')
+            .values_list('object_type', flat=True)
+            .distinct()
+            .order_by('object_type')
+        ),
+        'files': files_qs,
+        'available_exts': (
+            Attachment.objects.exclude(file_ext='')
+            .values_list('file_ext', flat=True)
+            .distinct()
+            .order_by('file_ext')
+        ),
+        'total_size_display': total_size_display,
+        'selected_query': query,
+        'selected_user': user_id,
+        'selected_object_type': object_type,
+        'selected_file_q': file_q,
+        'selected_ext': ext,
+        'selected_visibility': visibility,
+    }
+    return render(request, 'admin_panel/audit.html', context)
+
+
+@admin_required
+@require_POST
+def files_bulk_view(request):
+    """Массовые операции над загруженными файлами."""
+    selected_ids = [
+        int(item)
+        for item in request.POST.getlist('selected_ids')
+        if item.isdigit()
+    ]
+    bulk_action = request.POST.get('bulk_action', '').strip()
+
+    if not selected_ids:
+        messages.warning(request, 'Выберите хотя бы один файл.')
+        return redirect('admin_panel:audit')
+
+    queryset = Attachment.objects.filter(pk__in=selected_ids)
+    count = queryset.count()
+    if count == 0:
+        messages.warning(request, 'Выбранные файлы не найдены.')
+        return redirect('admin_panel:audit')
+
+    if bulk_action == 'make_public':
+        queryset.update(is_public=True)
+        action_label = 'Массовая публикация файлов'
+        msg = f'Открыто в библиотеке файлов: {count}.'
+    elif bulk_action == 'make_private':
+        queryset.update(is_public=False)
+        action_label = 'Массовое скрытие файлов'
+        msg = f'Скрыто из общей библиотеки файлов: {count}.'
+    elif bulk_action == 'delete_files':
+        for att in queryset:
+            if att.file:
+                att.file.delete(save=False)
+        queryset.delete()
+        action_label = 'Массовое удаление файлов'
+        msg = f'Удалено файлов: {count}.'
+    else:
+        messages.error(request, 'Выберите действие из списка.')
+        return redirect('admin_panel:audit')
+
+    AuditLog.record(
+        request=request,
+        action=action_label,
+        object_type='Attachment',
+        object_repr=f'Файлов: {count}',
+    )
+    messages.success(request, msg)
+    return redirect('admin_panel:audit')

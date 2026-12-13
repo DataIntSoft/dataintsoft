@@ -38,4 +38,6 @@ urlpatterns = [
         views.feedback_update_view,
         name='feedback_update',
     ),
+    path('audit/', views.audit_view, name='audit'),
+    path('audit/files/bulk/', views.files_bulk_view, name='files_bulk'),
 ]

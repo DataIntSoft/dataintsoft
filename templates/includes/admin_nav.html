@@ -30,7 +30,7 @@
         Обращения
     </a>
     <a
-        href="/admin-panel/audit/"
+        href="{% url 'admin_panel:audit' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'audit' %}active{% endif %}"
     >
         Аудит и файлы
