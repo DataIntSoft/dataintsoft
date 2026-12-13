@@ -107,6 +107,16 @@
             </select>
         </div>
 
+        <div class="filter-field">
+            <label for="id_sort">Сортировка</label>
+            <select id="id_sort" name="sort" class="form-control">
+                <option value="updated" {% if selected_sort == 'updated' %}selected{% endif %}>По обновлению</option>
+                <option value="views" {% if selected_sort == 'views' %}selected{% endif %}>По просмотрам</option>
+                <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>По алфавиту</option>
+                <option value="status" {% if selected_sort == 'status' %}selected{% endif %}>По статусу</option>
+            </select>
+        </div>
+
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Применить</button>
             <a href="{% url 'admin_panel:articles' %}" class="btn btn-secondary">Сбросить</a>
@@ -226,6 +236,7 @@
                 </tbody>
             </table>
         </div>
+        {% include 'includes/pagination.html' with page_obj=page_obj %}
     {% else %}
         <p class="empty-state">Статьи по заданным фильтрам не найдены.</p>
     {% endif %}

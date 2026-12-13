@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
+from core.utils import resolve_sort
 from knowledge.forms import ArticleForm, AttachmentUploadForm
 from knowledge.models import Article, Attachment, Category, Industry
 from knowledge.services import (
@@ -175,9 +176,20 @@ def cabinet_materials_view(request):
     user = request.user
     query = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
     is_author_role = can_create_article(user)
 
     if is_author_role:
+        sort_map = {
+            'updated': ('-updated_at', '-id'),
+            'title': ('title', 'id'),
+            'status': ('status', '-updated_at'),
+        }
+        selected_sort, order_fields = resolve_sort(
+            sort_param,
+            sort_map,
+            'updated',
+        )
         items_qs = user.articles.select_related('category', 'industry').all()
         if query:
             items_qs = items_qs.filter(
@@ -192,10 +204,11 @@ def cabinet_materials_view(request):
                 ('Мои статьи', None),
             ),
             'is_author_role': True,
-            'articles': items_qs,
+            'articles': items_qs.order_by(*order_fields),
             'status_choices': Article.STATUS_CHOICES,
             'selected_query': query,
             'selected_status': status,
+            'selected_sort': selected_sort,
         }
         return render(request, 'users/cabinet_materials.html', context)
 
@@ -344,6 +357,13 @@ def cabinet_bookmarks_view(request):
     query = request.GET.get('q', '').strip()
     category_slug = request.GET.get('category', '').strip()
     industry_slug = request.GET.get('industry', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'newest': ('-created_at', '-id'),
+        'title': ('article__title', '-created_at'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'newest')
 
     bookmarks_qs = request.user.bookmarks.select_related(
         'article__category',
@@ -370,12 +390,13 @@ def cabinet_bookmarks_view(request):
             ('Личный кабинет', '/cabinet/'),
             ('Избранные материалы', None),
         ),
-        'bookmarks': bookmarks_qs,
+        'bookmarks': bookmarks_qs.order_by(*order_fields),
         'categories': Category.objects.all(),
         'industries': Industry.objects.all(),
         'selected_query': query,
         'selected_category': category_slug,
         'selected_industry': industry_slug,
+        'selected_sort': selected_sort,
     }
     return render(request, 'users/cabinet_bookmarks.html', context)
 
@@ -471,6 +492,14 @@ def cabinet_files_view(request):
 
     query = request.GET.get('q', '').strip()
     ext = request.GET.get('ext', '').strip().lower()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'newest': ('-created_at', '-id'),
+        'downloads': ('-downloads_count', '-id'),
+        'title': ('title', 'id'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'newest')
 
     files_qs = request.user.uploaded_files.select_related('article').all()
     if query:
@@ -479,6 +508,7 @@ def cabinet_files_view(request):
         )
     if ext:
         files_qs = files_qs.filter(file_ext=ext)
+    files_qs = files_qs.order_by(*order_fields)
 
     available_exts = (
         request.user.uploaded_files.exclude(file_ext='')

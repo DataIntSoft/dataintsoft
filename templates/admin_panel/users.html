@@ -60,6 +60,16 @@
             </select>
         </div>
 
+        <div class="filter-field">
+            <label for="id_sort">Сортировка</label>
+            <select id="id_sort" name="sort" class="form-control">
+                <option value="id" {% if selected_sort == 'id' %}selected{% endif %}>По ID</option>
+                <option value="username" {% if selected_sort == 'username' %}selected{% endif %}>По логину</option>
+                <option value="role" {% if selected_sort == 'role' %}selected{% endif %}>По роли</option>
+                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+            </select>
+        </div>
+
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Найти</button>
             <a href="{% url 'admin_panel:users' %}" class="btn btn-secondary">Сбросить</a>
@@ -202,6 +212,7 @@
                 </tbody>
             </table>
         </div>
+        {% include 'includes/pagination.html' with page_obj=page_obj %}
     {% else %}
         <p class="empty-state">Пользователи по указанным условиям не найдены.</p>
     {% endif %}

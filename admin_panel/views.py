@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import Count, ProtectedError, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
+from core.utils import resolve_sort
 from knowledge.exporters import export_articles_to_xlsx, export_users_to_xlsx
 from knowledge.models import (
     Article,
@@ -84,6 +86,15 @@ def articles_view(request):
     industry_slug = request.GET.get('industry', '').strip()
     access_level = request.GET.get('access_level', '').strip()
     author_id = request.GET.get('author', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'updated': ('-updated_at', '-id'),
+        'views': ('-views_count', '-id'),
+        'title': ('title', 'id'),
+        'status': ('status', '-updated_at'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'updated')
 
     articles_qs = Article.objects.select_related(
         'category',
@@ -102,6 +113,9 @@ def articles_view(request):
     if author_id.isdigit():
         articles_qs = articles_qs.filter(author_id=int(author_id))
 
+    articles_qs = articles_qs.order_by(*order_fields)
+    page_obj = Paginator(articles_qs, 15).get_page(request.GET.get('page'))
+
     authors = User.objects.filter(
         role__in=(User.ROLE_ADMIN, User.ROLE_EXPERT, User.ROLE_EMPLOYEE),
     ).order_by('last_name', 'username')
@@ -111,7 +125,8 @@ def articles_view(request):
             ('Панель администратора', '/admin-panel/'),
             ('Статьи и модерация', None),
         ),
-        'articles': articles_qs.order_by('-updated_at', '-id'),
+        'articles': page_obj,
+        'page_obj': page_obj,
         'status_choices': Article.STATUS_CHOICES,
         'access_choices': Article.ACCESS_CHOICES,
         'categories': Category.objects.all(),
@@ -123,6 +138,7 @@ def articles_view(request):
         'selected_industry': industry_slug,
         'selected_access': access_level,
         'selected_author': author_id,
+        'selected_sort': selected_sort,
     }
     return render(request, 'admin_panel/articles.html', context)
 
@@ -264,11 +280,20 @@ def users_view(request):
     query = request.GET.get('q', '').strip()
     role = request.GET.get('role', '').strip()
     status = request.GET.get('status', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'id': ('id',),
+        'username': ('username',),
+        'role': ('role', 'username'),
+        'newest': ('-date_joined', '-id'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'id')
 
     users_qs = User.objects.annotate(
         articles_count=Count('articles', distinct=True),
         files_count=Count('uploaded_files', distinct=True),
-    ).order_by('id')
+    )
 
     if query:
         users_qs = users_qs.filter(
@@ -285,17 +310,22 @@ def users_view(request):
     elif status == 'blocked':
         users_qs = users_qs.filter(is_active=False)
 
+    users_qs = users_qs.order_by(*order_fields)
+    page_obj = Paginator(users_qs, 15).get_page(request.GET.get('page'))
+
     context = {
         'breadcrumbs': build_breadcrumbs(
             ('Панель администратора', '/admin-panel/'),
             ('Пользователи и роли', None),
         ),
-        'users_list': users_qs,
+        'users_list': page_obj,
+        'page_obj': page_obj,
         'role_choices': User.ROLE_CHOICES,
         'level_choices': Notification.LEVEL_CHOICES,
         'selected_query': query,
         'selected_role': role,
         'selected_status': status,
+        'selected_sort': selected_sort,
     }
     return render(request, 'admin_panel/users.html', context)
 
@@ -594,6 +624,14 @@ def feedback_view(request):
     query = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').strip()
     topic = request.GET.get('topic', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'newest': ('-created_at', '-id'),
+        'status': ('status', '-created_at'),
+        'subject': ('subject', 'id'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'newest')
 
     feedback_qs = FeedbackMessage.objects.select_related(
         'user',
@@ -612,6 +650,9 @@ def feedback_view(request):
     if topic:
         feedback_qs = feedback_qs.filter(topic=topic)
 
+    feedback_qs = feedback_qs.order_by(*order_fields)
+    page_obj = Paginator(feedback_qs, 15).get_page(request.GET.get('page'))
+
     staff_users = User.objects.filter(
         role__in=(User.ROLE_ADMIN, User.ROLE_EXPERT, User.ROLE_EMPLOYEE),
         is_active=True,
@@ -622,13 +663,15 @@ def feedback_view(request):
             ('Панель администратора', '/admin-panel/'),
             ('Обращения обратной связи', None),
         ),
-        'feedback_list': feedback_qs,
+        'feedback_list': page_obj,
+        'page_obj': page_obj,
         'staff_users': staff_users,
         'status_choices': FeedbackMessage.STATUS_CHOICES,
         'topic_choices': FeedbackMessage.TOPIC_CHOICES,
         'selected_query': query,
         'selected_status': status,
         'selected_topic': topic,
+        'selected_sort': selected_sort,
     }
     return render(request, 'admin_panel/feedback.html', context)
 

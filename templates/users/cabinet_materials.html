@@ -62,6 +62,17 @@
             </select>
         </div>
 
+        {% if is_author_role %}
+            <div class="filter-field">
+                <label for="id_sort">Сортировка</label>
+                <select id="id_sort" name="sort" class="form-control">
+                    <option value="updated" {% if selected_sort == 'updated' %}selected{% endif %}>По обновлению</option>
+                    <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>По алфавиту</option>
+                    <option value="status" {% if selected_sort == 'status' %}selected{% endif %}>По статусу</option>
+                </select>
+            </div>
+        {% endif %}
+
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Применить</button>
             <a href="{% url 'users:cabinet_materials' %}" class="btn btn-secondary">Сбросить</a>

@@ -78,6 +78,15 @@
             </select>
         </div>
 
+        <div class="filter-field">
+            <label for="id_sort">Сортировка</label>
+            <select id="id_sort" name="sort" class="form-control">
+                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                <option value="downloads" {% if selected_sort == 'downloads' %}selected{% endif %}>По скачиваниям</option>
+                <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>По названию</option>
+            </select>
+        </div>
+
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Применить</button>
             <a href="{% url 'users:cabinet_files' %}" class="btn btn-secondary">Сбросить</a>

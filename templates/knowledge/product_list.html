@@ -81,6 +81,16 @@
             </select>
         </div>
 
+        <div class="filter-field">
+            <label for="id_sort">Сортировка</label>
+            <select id="id_sort" name="sort" class="form-control">
+                <option value="type" {% if selected_sort == 'type' %}selected{% endif %}>По типу</option>
+                <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>По названию</option>
+                <option value="vendor" {% if selected_sort == 'vendor' %}selected{% endif %}>По вендору</option>
+                <option value="updated" {% if selected_sort == 'updated' %}selected{% endif %}>По обновлению</option>
+            </select>
+        </div>
+
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Найти</button>
             <a href="{% url 'knowledge:product_list' %}" class="btn btn-secondary">Сбросить</a>

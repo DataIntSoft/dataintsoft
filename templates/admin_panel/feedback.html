@@ -55,6 +55,15 @@
             </select>
         </div>
 
+        <div class="filter-field">
+            <label for="id_sort">Сортировка</label>
+            <select id="id_sort" name="sort" class="form-control">
+                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                <option value="status" {% if selected_sort == 'status' %}selected{% endif %}>По статусу</option>
+                <option value="subject" {% if selected_sort == 'subject' %}selected{% endif %}>По теме</option>
+            </select>
+        </div>
+
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Фильтровать</button>
             <a href="{% url 'admin_panel:feedback' %}" class="btn btn-secondary">Сбросить</a>
@@ -186,6 +195,7 @@
                 </tbody>
             </table>
         </div>
+        {% include 'includes/pagination.html' with page_obj=page_obj %}
     {% else %}
         <p class="empty-state">Обращения по указанным параметрам не найдены.</p>
     {% endif %}

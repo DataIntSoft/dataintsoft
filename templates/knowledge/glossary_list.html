@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load core_tags %}
 
 {% block title %}Глоссарий терминов — ООО «Дата Интегрейшн Софтвер»{% endblock %}
 
@@ -47,14 +48,14 @@
     {% if letters %}
         <div class="alphabet-bar" aria-label="Алфавитный указатель">
             <a
-                href="{% url 'knowledge:glossary_list' %}"
+                href="?{% query_params letter='' %}"
                 class="alphabet-link {% if not selected_letter %}active{% endif %}"
             >
                 Все
             </a>
             {% for char in letters %}
                 <a
-                    href="{% url 'knowledge:glossary_list' %}?letter={{ char|urlencode }}"
+                    href="?{% query_params letter=char %}"
                     class="alphabet-link {% if selected_letter == char %}active{% endif %}"
                 >
                     {{ char }}

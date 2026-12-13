@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, Notification
+from core.utils import resolve_sort
 from users.permissions import can_edit_article, staff_required
 
 from .exporters import (
@@ -43,12 +44,21 @@ from .services import (
 
 
 def article_list_view(request):
-    """Каталог статей базы знаний с фильтрацией и пагинацией."""
+    """Каталог статей базы знаний с фильтрацией, сортировкой и пагинацией."""
     query = request.GET.get('q', '').strip()
     category_slug = request.GET.get('category', '').strip()
     industry_slug = request.GET.get('industry', '').strip()
     tag_slug = request.GET.get('tag', '').strip()
     access_level = request.GET.get('access_level', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'newest': ('-created_at', '-id'),
+        'updated': ('-updated_at', '-id'),
+        'popular': ('-views_count', '-id'),
+        'title': ('title', 'id'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'newest')
 
     articles_qs = get_accessible_articles(request.user)
     articles_qs = filter_articles(
@@ -60,7 +70,7 @@ def article_list_view(request):
         access_level=access_level,
     ).annotate(
         bookmarks_count=Count('bookmarked_by', distinct=True),
-    ).order_by('-created_at', '-id')
+    ).order_by(*order_fields)
 
     paginator = Paginator(articles_qs, 6)
     page_obj = paginator.get_page(request.GET.get('page'))
@@ -87,6 +97,7 @@ def article_list_view(request):
         'selected_industry': industry_slug,
         'selected_tag': tag_slug,
         'selected_access': access_level,
+        'selected_sort': selected_sort,
     }
     return render(request, 'knowledge/article_list.html', context)
 
@@ -374,11 +385,20 @@ def industry_list_view(request):
 
 
 def product_list_view(request):
-    """Реестр программных продуктов с поиском и фильтрацией."""
+    """Реестр программных продуктов с поиском, фильтрацией и сортировкой."""
     query = request.GET.get('q', '').strip()
     product_type = request.GET.get('type', '').strip()
     industry_slug = request.GET.get('industry', '').strip()
     status = request.GET.get('status', '').strip()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'type': ('product_type', 'name'),
+        'name': ('name',),
+        'vendor': ('vendor', 'name'),
+        'updated': ('-updated_at', 'name'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'type')
 
     products_qs = SoftwareProduct.objects.prefetch_related('industries').all()
     if query:
@@ -395,7 +415,7 @@ def product_list_view(request):
     if status:
         products_qs = products_qs.filter(status=status)
 
-    products_qs = products_qs.distinct()
+    products_qs = products_qs.distinct().order_by(*order_fields)
 
     accessible = get_accessible_articles(request.user)
     article_counts = dict(
@@ -416,6 +436,7 @@ def product_list_view(request):
         'selected_type': product_type,
         'selected_industry': industry_slug,
         'selected_status': status,
+        'selected_sort': selected_sort,
     }
     return render(request, 'knowledge/product_list.html', context)
 
@@ -424,6 +445,15 @@ def document_list_view(request):
     """Публичная библиотека документации и файлов с фильтрацией."""
     query = request.GET.get('q', '').strip()
     ext = request.GET.get('ext', '').strip().lower()
+    sort_param = request.GET.get('sort', '').strip()
+
+    sort_map = {
+        'newest': ('-created_at', '-id'),
+        'downloads': ('-downloads_count', '-created_at'),
+        'title': ('title', 'id'),
+        'size': ('-file_size', 'id'),
+    }
+    selected_sort, order_fields = resolve_sort(sort_param, sort_map, 'newest')
 
     docs_qs = get_accessible_attachments(request.user)
     if query:
@@ -432,6 +462,7 @@ def document_list_view(request):
         )
     if ext:
         docs_qs = docs_qs.filter(file_ext=ext)
+    docs_qs = docs_qs.order_by(*order_fields)
 
     available_exts = (
         get_accessible_attachments(request.user)
@@ -447,6 +478,7 @@ def document_list_view(request):
         'available_exts': available_exts,
         'selected_query': query,
         'selected_ext': ext,
+        'selected_sort': selected_sort,
     }
     return render(request, 'knowledge/document_list.html', context)
 
