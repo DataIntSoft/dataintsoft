@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Обращения обратной связи — Админ-панель DataIntSoft{% endblock %}
+
+{% block content %}
+<section class="card">
+    {% include 'includes/admin_nav.html' %}
+
+    <h1 class="page-title">Реестр обращений обратной связи</h1>
+    <p class="section-lead">
+        Обработка запросов пользователей и клиентов, назначение ответственных
+        специалистов и массовое обновление статусов.
+    </p>
+
+    <form method="get" action="{% url 'admin_panel:feedback' %}" class="filter-bar">
+        <div class="filter-field filter-grow">
+            <label for="id_q">Поиск по теме, автору или организации</label>
+            <input
+                type="text"
+                id="id_q"
+                name="q"
+                value="{{ selected_query }}"
+                class="form-control"
+                placeholder="Тема, e-mail, текст..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="id_status">Статус</label>
+            <select id="id_status" name="status" class="form-control">
+                <option value="">Все статусы</option>
+                {% for value, label in status_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="id_topic">Тип обращения</label>
+            <select id="id_topic" name="topic" class="form-control">
+                <option value="">Все темы</option>
+                {% for value, label in topic_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_topic == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Фильтровать</button>
+            <a href="{% url 'admin_panel:feedback' %}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if feedback_list %}
+        <form
+            id="feedbackBulkForm"
+            method="post"
+            action="{% url 'admin_panel:feedback_bulk' %}"
+            class="bulk-bar"
+        >
+            {% csrf_token %}
+            <label for="id_fb_bulk_action"><strong>Массовое действие:</strong></label>
+            <select id="id_fb_bulk_action" name="bulk_action" class="form-control form-control-sm">
+                <option value="">— Выберите действие —</option>
+                <option value="mark_in_progress">Перевести в статус «В работе»</option>
+                <option value="mark_resolved">Отметить как «Решено»</option>
+                <option value="close_selected">Закрыть выбранные обращения</option>
+                <option value="assign_specialist">Назначить ответственного</option>
+            </select>
+            <select name="bulk_assignee" class="form-control form-control-sm" aria-label="Ответственный специалист">
+                <option value="">Ответственный (если назначается)</option>
+                {% for staff in staff_users %}
+                    <option value="{{ staff.pk }}">{{ staff.get_display_name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Выполнить</button>
+        </form>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input
+                                type="checkbox"
+                                class="js-select-all"
+                                data-target=".js-feedback-checkbox"
+                                aria-label="Выбрать все обращения"
+                            >
+                        </th>
+                        <th>Обращение</th>
+                        <th>Отправитель</th>
+                        <th>Статус</th>
+                        <th>Обработка и ответ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in feedback_list %}
+                        <tr>
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    name="selected_ids"
+                                    value="{{ item.pk }}"
+                                    form="feedbackBulkForm"
+                                    class="js-feedback-checkbox"
+                                    aria-label="Выбрать {{ item.subject }}"
+                                >
+                            </td>
+                            <td>
+                                <strong>{{ item.subject }}</strong><br>
+                                <span class="badge">{{ item.get_topic_display }}</span>
+                                <p>{{ item.message }}</p>
+                                {% if item.attachment %}
+                                    <a href="{{ item.attachment.url }}" class="btn btn-secondary btn-sm" download>
+                                        Вложение
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ item.sender_name }}</strong><br>
+                                <span class="article-views">{{ item.sender_email }}</span><br>
+                                <span class="article-views">{{ item.company|default:"—" }}</span><br>
+                                <span class="article-views">{{ item.created_at|date:"d.m.Y H:i" }}</span>
+                            </td>
+                            <td>
+                                <span class="badge {% if item.status == 'resolved' or item.status == 'closed' %}badge-success{% elif item.status == 'in_progress' %}badge-info{% else %}badge-warning{% endif %}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'admin_panel:feedback_update' item.pk %}">
+                                    {% csrf_token %}
+                                    <div class="form-group">
+                                        <select name="status" class="form-control form-control-sm" aria-label="Статус">
+                                            {% for value, label in status_choices %}
+                                                <option
+                                                    value="{{ value }}"
+                                                    {% if item.status == value %}selected{% endif %}
+                                                >
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select name="assigned_to" class="form-control form-control-sm" aria-label="Ответственный">
+                                            <option value="">Без ответственного</option>
+                                            {% for staff in staff_users %}
+                                                <option
+                                                    value="{{ staff.pk }}"
+                                                    {% if item.assigned_to_id == staff.pk %}selected{% endif %}
+                                                >
+                                                    {{ staff.get_display_name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <textarea
+                                            name="admin_reply"
+                                            rows="2"
+                                            class="form-control form-control-sm"
+                                            placeholder="Ответ пользователю..."
+                                        >{{ item.admin_reply }}</textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Сохранить
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">Обращения по указанным параметрам не найдены.</p>
+    {% endif %}
+</section>
+{% endblock %}

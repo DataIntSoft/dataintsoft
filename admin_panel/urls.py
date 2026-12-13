@@ -31,4 +31,11 @@ urlpatterns = [
         views.taxonomy_delete_view,
         name='taxonomy_delete',
     ),
+    path('feedback/', views.feedback_view, name='feedback'),
+    path('feedback/bulk/', views.feedback_bulk_view, name='feedback_bulk'),
+    path(
+        'feedback/<int:pk>/update/',
+        views.feedback_update_view,
+        name='feedback_update',
+    ),
 ]

@@ -559,3 +559,167 @@ def taxonomy_delete_view(request, entity, pk):
     )
     messages.info(request, f'{label} «{obj_name}» удалён.')
     return redirect('admin_panel:taxonomy')
+
+
+@admin_required
+def feedback_view(request):
+    """Реестр обращений обратной связи с фильтрацией и обработкой."""
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+    topic = request.GET.get('topic', '').strip()
+
+    feedback_qs = FeedbackMessage.objects.select_related(
+        'user',
+        'assigned_to',
+    ).all()
+    if query:
+        feedback_qs = feedback_qs.filter(
+            Q(subject__icontains=query)
+            | Q(sender_name__icontains=query)
+            | Q(sender_email__icontains=query)
+            | Q(company__icontains=query)
+            | Q(message__icontains=query),
+        )
+    if status:
+        feedback_qs = feedback_qs.filter(status=status)
+    if topic:
+        feedback_qs = feedback_qs.filter(topic=topic)
+
+    staff_users = User.objects.filter(
+        role__in=(User.ROLE_ADMIN, User.ROLE_EXPERT, User.ROLE_EMPLOYEE),
+        is_active=True,
+    ).order_by('last_name', 'username')
+
+    context = {
+        'breadcrumbs': build_breadcrumbs(
+            ('Панель администратора', '/admin-panel/'),
+            ('Обращения обратной связи', None),
+        ),
+        'feedback_list': feedback_qs,
+        'staff_users': staff_users,
+        'status_choices': FeedbackMessage.STATUS_CHOICES,
+        'topic_choices': FeedbackMessage.TOPIC_CHOICES,
+        'selected_query': query,
+        'selected_status': status,
+        'selected_topic': topic,
+    }
+    return render(request, 'admin_panel/feedback.html', context)
+
+
+@admin_required
+@require_POST
+def feedback_update_view(request, pk):
+    """Обновление статуса, ответственного и ответа по обращению."""
+    item = get_object_or_404(FeedbackMessage, pk=pk)
+    new_status = request.POST.get('status', item.status).strip()
+    assigned_id = request.POST.get('assigned_to', '').strip()
+    reply_text = request.POST.get('admin_reply', '').strip()
+
+    if new_status in dict(FeedbackMessage.STATUS_CHOICES):
+        item.status = new_status
+
+    old_assigned_id = item.assigned_to_id
+    if assigned_id.isdigit():
+        item.assigned_to = User.objects.filter(pk=int(assigned_id)).first()
+    else:
+        item.assigned_to = None
+
+    item.admin_reply = reply_text
+    item.save()
+
+    if item.user_id:
+        Notification.objects.create(
+            recipient=item.user,
+            sender=request.user,
+            title=f'Обновление по обращению «{item.subject}»',
+            message=(
+                f'Статус: {item.get_status_display()}. '
+                f'{reply_text[:120] if reply_text else ""}'
+            ).strip(),
+            level=Notification.LEVEL_INFO,
+            link='/cabinet/materials/',
+        )
+
+    if (
+        item.assigned_to_id
+        and item.assigned_to_id != old_assigned_id
+        and item.assigned_to_id != request.user.id
+    ):
+        Notification.objects.create(
+            recipient=item.assigned_to,
+            sender=request.user,
+            title=f'Назначено обращение «{item.subject}»',
+            message=f'Отправитель: {item.sender_name}.',
+            level=Notification.LEVEL_WARNING,
+            link='/admin-panel/feedback/',
+        )
+
+    AuditLog.record(
+        request=request,
+        action=f'Обработка обращения ({item.get_status_display()})',
+        object_type='FeedbackMessage',
+        object_repr=item.subject,
+    )
+    messages.success(request, f'Обращение «{item.subject}» обновлено.')
+    return redirect('admin_panel:feedback')
+
+
+@admin_required
+@require_POST
+def feedback_bulk_view(request):
+    """Массовые действия над обращениями обратной связи."""
+    selected_ids = [
+        int(item)
+        for item in request.POST.getlist('selected_ids')
+        if item.isdigit()
+    ]
+    bulk_action = request.POST.get('bulk_action', '').strip()
+
+    if not selected_ids:
+        messages.warning(request, 'Выберите хотя бы одно обращение.')
+        return redirect('admin_panel:feedback')
+
+    queryset = FeedbackMessage.objects.filter(pk__in=selected_ids)
+    count = queryset.count()
+    if count == 0:
+        messages.warning(request, 'Выбранные обращения не найдены.')
+        return redirect('admin_panel:feedback')
+
+    now = timezone.now()
+    if bulk_action == 'mark_in_progress':
+        queryset.update(status=FeedbackMessage.STATUS_IN_PROGRESS, updated_at=now)
+        action_label = 'Массовый перевод обращений в работу'
+        msg = f'Переведено в работу обращений: {count}.'
+    elif bulk_action == 'mark_resolved':
+        queryset.update(status=FeedbackMessage.STATUS_RESOLVED, updated_at=now)
+        action_label = 'Массовое решение обращений'
+        msg = f'Отмечено решёнными обращений: {count}.'
+    elif bulk_action == 'close_selected':
+        queryset.update(status=FeedbackMessage.STATUS_CLOSED, updated_at=now)
+        action_label = 'Массовое закрытие обращений'
+        msg = f'Закрыто обращений: {count}.'
+    elif bulk_action == 'assign_specialist':
+        assignee_id = request.POST.get('bulk_assignee', '').strip()
+        assignee = (
+            User.objects.filter(pk=int(assignee_id)).first()
+            if assignee_id.isdigit()
+            else None
+        )
+        if not assignee:
+            messages.error(request, 'Выберите ответственного специалиста.')
+            return redirect('admin_panel:feedback')
+        queryset.update(assigned_to=assignee, updated_at=now)
+        action_label = f'Массовое назначение ответственного ({assignee.username})'
+        msg = f'Назначен ответственный ({assignee.get_display_name()}) для обращений: {count}.'
+    else:
+        messages.error(request, 'Выберите массовое действие.')
+        return redirect('admin_panel:feedback')
+
+    AuditLog.record(
+        request=request,
+        action=action_label,
+        object_type='FeedbackMessage',
+        object_repr=f'Обращений: {count}',
+    )
+    messages.success(request, msg)
+    return redirect('admin_panel:feedback')

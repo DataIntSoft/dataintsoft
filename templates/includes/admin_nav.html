@@ -24,7 +24,7 @@
         Справочники и ПО
     </a>
     <a
-        href="/admin-panel/feedback/"
+        href="{% url 'admin_panel:feedback' %}"
         class="cabinet-tab {% if request.resolver_match.url_name == 'feedback' %}active{% endif %}"
     >
         Обращения
