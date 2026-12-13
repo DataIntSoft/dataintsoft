@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.db.models import Count, ProtectedError, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
+from knowledge.exporters import export_users_to_xlsx
 from knowledge.models import (
     Article,
     Attachment,
@@ -850,3 +852,27 @@ def files_bulk_view(request):
     )
     messages.success(request, msg)
     return redirect('admin_panel:audit')
+
+
+@admin_required
+def users_export_xlsx_view(request):
+    """Выгрузка списка пользователей и их ролей в формате XLSX."""
+    users_qs = User.objects.order_by('id')
+    buffer = export_users_to_xlsx(users_qs)
+    AuditLog.record(
+        request=request,
+        action='Экспорт пользователей в XLSX',
+        object_type='User',
+        object_repr=f'Пользователей: {users_qs.count()}',
+    )
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        ),
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="dataintsoft_users.xlsx"'
+    )
+    return response

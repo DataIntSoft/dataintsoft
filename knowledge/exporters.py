@@ -2,6 +2,9 @@ from io import BytesIO
 
 from docx import Document
 from docx.shared import Pt, RGBColor
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 
 def export_article_to_docx(article):
@@ -104,3 +107,162 @@ def export_article_to_docx(article):
     doc.save(buffer)
     buffer.seek(0)
     return buffer
+
+
+def _build_styled_workbook(sheet_title, headers, rows):
+    """Создаёт оформленную книгу Excel с автошириной и автофильтром."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = sheet_title[:31]
+
+    header_fill = PatternFill(
+        start_color='1E3A5F',
+        end_color='1E3A5F',
+        fill_type='solid',
+    )
+    header_font = Font(name='Calibri', size=11, bold=True, color='FFFFFF')
+    cell_font = Font(name='Calibri', size=10)
+    thin_side = Side(style='thin', color='CBD5E1')
+    border = Border(
+        left=thin_side,
+        right=thin_side,
+        top=thin_side,
+        bottom=thin_side,
+    )
+
+    ws.append(headers)
+    for col_idx in range(1, len(headers) + 1):
+        cell = ws.cell(row=1, column=col_idx)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.border = border
+        cell.alignment = Alignment(
+            horizontal='center',
+            vertical='center',
+            wrap_text=True,
+        )
+    ws.row_dimensions[1].height = 24
+
+    for row_data in rows:
+        ws.append(row_data)
+        row_num = ws.max_row
+        for col_idx in range(1, len(headers) + 1):
+            cell = ws.cell(row=row_num, column=col_idx)
+            cell.font = cell_font
+            cell.border = border
+            cell.alignment = Alignment(vertical='top', wrap_text=True)
+
+    for col_idx in range(1, len(headers) + 1):
+        col_letter = get_column_letter(col_idx)
+        max_len = len(str(headers[col_idx - 1]))
+        for row_num in range(2, ws.max_row + 1):
+            val = ws.cell(row=row_num, column=col_idx).value
+            if val is not None:
+                max_len = max(max_len, len(str(val)))
+        ws.column_dimensions[col_letter].width = min(max(max_len + 4, 12), 45)
+
+    ws.freeze_panes = 'A2'
+    if ws.max_row >= 1:
+        last_col = get_column_letter(len(headers))
+        ws.auto_filter.ref = f'A1:{last_col}{ws.max_row}'
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    return buffer
+
+
+def export_articles_to_xlsx(articles):
+    """Формирует реестр статей базы знаний в формате XLSX."""
+    headers = [
+        'ID',
+        'Заголовок',
+        'Категория',
+        'Отрасль',
+        'Программный продукт',
+        'Автор',
+        'Статус',
+        'Уровень доступа',
+        'Версия',
+        'Просмотры',
+        'Обновлено',
+    ]
+    rows = []
+    for art in articles:
+        rows.append(
+            [
+                art.id,
+                art.title,
+                art.category.name,
+                art.industry.name if art.industry else '—',
+                art.product.name if art.product else '—',
+                art.author.get_display_name(),
+                art.get_status_display(),
+                art.get_access_level_display(),
+                f'v{art.version_number}',
+                art.views_count,
+                art.updated_at.strftime('%d.%m.%Y %H:%M'),
+            ],
+        )
+    return _build_styled_workbook('Реестр статей', headers, rows)
+
+
+def export_products_to_xlsx(products):
+    """Формирует матрицу программных продуктов по отраслям в формате XLSX."""
+    headers = [
+        'Название',
+        'Происхождение',
+        'Разработчик / вендор',
+        'Версия',
+        'Статус',
+        'Отрасли применения',
+        'Статей в базе',
+        'Краткое описание',
+    ]
+    rows = []
+    for prod in products:
+        industries_text = ', '.join(i.name for i in prod.industries.all()) or '—'
+        rows.append(
+            [
+                prod.name,
+                prod.get_product_type_display(),
+                prod.vendor,
+                f'v{prod.version}',
+                prod.get_status_display(),
+                industries_text,
+                getattr(prod, 'articles_count', prod.articles.count()),
+                prod.short_description,
+            ],
+        )
+    return _build_styled_workbook('Программные продукты', headers, rows)
+
+
+def export_users_to_xlsx(users):
+    """Формирует отчёт по пользователям и ролям в формате XLSX."""
+    headers = [
+        'ID',
+        'Логин',
+        'ФИО',
+        'E-mail',
+        'Роль',
+        'Отдел / организация',
+        'Должность',
+        'Статус',
+        'Дата регистрации',
+    ]
+    rows = []
+    for user in users:
+        rows.append(
+            [
+                user.id,
+                user.username,
+                user.get_display_name(),
+                user.email or '—',
+                user.get_role_display(),
+                user.department or '—',
+                user.position or '—',
+                'Активен' if user.is_active else 'Заблокирован',
+                user.date_joined.strftime('%d.%m.%Y'),
+            ],
+        )
+    return _build_styled_workbook('Пользователи', headers, rows)

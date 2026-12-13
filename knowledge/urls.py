@@ -7,6 +7,11 @@ app_name = 'knowledge'
 urlpatterns = [
     path('knowledge/', views.article_list_view, name='article_list'),
     path(
+        'knowledge/export/xlsx/',
+        views.article_list_export_xlsx_view,
+        name='articles_export_xlsx',
+    ),
+    path(
         'knowledge/<slug:slug>/',
         views.article_detail_view,
         name='article_detail',
@@ -44,6 +49,11 @@ urlpatterns = [
     path('categories/', views.category_list_view, name='category_list'),
     path('industries/', views.industry_list_view, name='industry_list'),
     path('products/', views.product_list_view, name='product_list'),
+    path(
+        'products/export/xlsx/',
+        views.product_list_export_xlsx_view,
+        name='products_export_xlsx',
+    ),
     path('documents/', views.document_list_view, name='document_list'),
     path(
         'documents/upload/',

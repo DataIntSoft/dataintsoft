@@ -13,9 +13,13 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, Notification
-from users.permissions import can_edit_article
+from users.permissions import can_edit_article, staff_required
 
-from .exporters import export_article_to_docx
+from .exporters import (
+    export_article_to_docx,
+    export_articles_to_xlsx,
+    export_products_to_xlsx,
+)
 from .forms import AttachmentUploadForm, CommentForm
 from .models import (
     Article,
@@ -799,5 +803,93 @@ def article_export_docx_view(request, slug):
     )
     response['Content-Disposition'] = (
         f'attachment; filename="{article.slug}.docx"'
+    )
+    return response
+
+
+@staff_required
+def article_list_export_xlsx_view(request):
+    """Выгрузка реестра доступных статей в формате XLSX."""
+    articles_qs = get_accessible_articles(request.user)
+    articles_qs = filter_articles(
+        articles_qs,
+        query=request.GET.get('q', '').strip(),
+        category=request.GET.get('category', '').strip(),
+        industry=request.GET.get('industry', '').strip(),
+        tag=request.GET.get('tag', '').strip(),
+        access_level=request.GET.get('access_level', '').strip(),
+    ).order_by('-updated_at', '-id')
+
+    buffer = export_articles_to_xlsx(articles_qs)
+    AuditLog.record(
+        request=request,
+        action='Экспорт реестра статей в XLSX',
+        object_type='Article',
+        object_repr=f'Записей: {articles_qs.count()}',
+    )
+
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        ),
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="dataintsoft_articles.xlsx"'
+    )
+    return response
+
+
+@login_required
+def product_list_export_xlsx_view(request):
+    """Выгрузка реестра программных продуктов в формате XLSX."""
+    query = request.GET.get('q', '').strip()
+    product_type = request.GET.get('type', '').strip()
+    industry_slug = request.GET.get('industry', '').strip()
+    status = request.GET.get('status', '').strip()
+
+    products_qs = SoftwareProduct.objects.prefetch_related('industries').all()
+    if query:
+        products_qs = products_qs.filter(
+            Q(name__icontains=query)
+            | Q(vendor__icontains=query)
+            | Q(short_description__icontains=query)
+            | Q(description__icontains=query),
+        )
+    if product_type:
+        products_qs = products_qs.filter(product_type=product_type)
+    if industry_slug:
+        products_qs = products_qs.filter(industries__slug=industry_slug)
+    if status:
+        products_qs = products_qs.filter(status=status)
+
+    products_qs = products_qs.distinct()
+    article_counts = dict(
+        get_accessible_articles(request.user)
+        .values_list('product_id')
+        .annotate(total=Count('id')),
+    )
+    products = list(products_qs)
+    for prod in products:
+        prod.articles_count = article_counts.get(prod.id, 0)
+
+    buffer = export_products_to_xlsx(products)
+    AuditLog.record(
+        request=request,
+        action='Экспорт реестра продуктов в XLSX',
+        object_type='SoftwareProduct',
+        object_repr=f'Продуктов: {len(products)}',
+    )
+
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        ),
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="dataintsoft_products.xlsx"'
     )
     return response
