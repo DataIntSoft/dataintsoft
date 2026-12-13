@@ -36,6 +36,20 @@ body {
     line-height: 1.55;
     color: var(--text-main);
     background-color: var(--bg-body);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
 }
 
 body {
@@ -139,6 +153,8 @@ a:hover {
     background-color: #ffffff;
     color: var(--text-main);
     font-size: 14px;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .header-auth {
@@ -906,10 +922,14 @@ a:hover {
     padding: 8px 14px;
     border: 1px solid transparent;
     border-radius: 6px;
+    font-family: inherit;
     font-size: 14px;
     font-weight: 500;
+    line-height: 1.25;
     cursor: pointer;
     text-decoration: none;
+    -webkit-appearance: none;
+    appearance: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1051,6 +1071,7 @@ a:hover {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
 }
 
 .data-table {

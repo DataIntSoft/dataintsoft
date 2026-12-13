@@ -1,4 +1,19 @@
 document.addEventListener('DOMContentLoaded', function () {
+    function forEachNode(nodeList, callback) {
+        Array.prototype.forEach.call(nodeList, callback);
+    }
+
+    function findParentByClass(el, className) {
+        var current = el;
+        while (current && current !== document) {
+            if (current.classList && current.classList.contains(className)) {
+                return current;
+            }
+            current = current.parentNode;
+        }
+        return null;
+    }
+
     var menuToggle = document.getElementById('menuToggle');
     var sidebarNav = document.getElementById('sidebarNav');
 
@@ -9,7 +24,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && sidebarNav.classList.contains('is-open')) {
+            var key = event.key || event.keyCode;
+            if (
+                (key === 'Escape' || key === 'Esc' || key === 27) &&
+                sidebarNav.classList.contains('is-open')
+            ) {
                 sidebarNav.classList.remove('is-open');
                 menuToggle.setAttribute('aria-expanded', 'false');
             }
@@ -17,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var flashMessages = document.querySelectorAll('.flash-message');
-    flashMessages.forEach(function (alertEl) {
+    forEachNode(flashMessages, function (alertEl) {
         var closeBtn = alertEl.querySelector('.flash-close');
         var removeAlert = function () {
             alertEl.classList.add('is-hidden');
@@ -36,9 +55,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     var faqQuestions = document.querySelectorAll('.faq-question');
-    faqQuestions.forEach(function (button) {
+    forEachNode(faqQuestions, function (button) {
         button.addEventListener('click', function () {
-            var item = button.closest('.faq-item');
+            var item = findParentByClass(button, 'faq-item');
             if (!item) {
                 return;
             }
@@ -48,14 +67,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     var selectAllBoxes = document.querySelectorAll('.js-select-all');
-    selectAllBoxes.forEach(function (master) {
+    forEachNode(selectAllBoxes, function (master) {
         master.addEventListener('change', function () {
             var selector = master.getAttribute('data-target');
             if (!selector) {
                 return;
             }
             var checkboxes = document.querySelectorAll(selector);
-            checkboxes.forEach(function (cb) {
+            forEachNode(checkboxes, function (cb) {
                 cb.checked = master.checked;
             });
         });
