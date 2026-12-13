@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
-from django.http import FileResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -15,6 +15,7 @@ from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, Notification
 from users.permissions import can_edit_article
 
+from .exporters import export_article_to_docx
 from .forms import AttachmentUploadForm, CommentForm
 from .models import (
     Article,
@@ -756,3 +757,47 @@ def global_search_view(request):
         'quick_queries': ['PostgreSQL', 'ETL', 'MDM', 'DWH', '152-ФЗ', 'DataHub'],
     }
     return render(request, 'knowledge/search.html', context)
+
+
+def article_export_docx_view(request, slug):
+    """Выгрузка паспорта статьи базы знаний в формате DOCX."""
+    article = get_object_or_404(
+        Article.objects.select_related(
+            'category',
+            'industry',
+            'product',
+            'author',
+        ).prefetch_related('tags', 'attachments', 'versions__edited_by'),
+        slug=slug,
+    )
+
+    if not article.is_accessible_by(request.user):
+        if not request.user.is_authenticated:
+            messages.warning(
+                request,
+                'Для выгрузки закрытого материала войдите в систему.',
+            )
+            return redirect(
+                f'{resolve_url(settings.LOGIN_URL)}?next={request.path}',
+            )
+        raise PermissionDenied('Нет прав на выгрузку этого материала.')
+
+    buffer = export_article_to_docx(article)
+    AuditLog.record(
+        request=request,
+        action='Экспорт статьи в DOCX',
+        object_type='Article',
+        object_repr=article.title,
+    )
+
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type=(
+            'application/vnd.openxmlformats-officedocument.'
+            'wordprocessingml.document'
+        ),
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="{article.slug}.docx"'
+    )
+    return response

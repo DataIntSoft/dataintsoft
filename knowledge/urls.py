@@ -32,6 +32,11 @@ urlpatterns = [
         name='article_version',
     ),
     path(
+        'knowledge/<slug:slug>/export/docx/',
+        views.article_export_docx_view,
+        name='article_export_docx',
+    ),
+    path(
         'comments/<int:pk>/delete/',
         views.delete_comment_view,
         name='delete_comment',
