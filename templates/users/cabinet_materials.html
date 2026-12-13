@@ -17,9 +17,14 @@
                     подготовленных вами в базе знаний.
                 </p>
             </div>
-            <a href="{% url 'users:cabinet_article_create' %}" class="btn btn-primary btn-sm">
-                Создать статью
-            </a>
+            <div class="btn-group">
+                <a href="{% url 'users:cabinet_article_create' %}" class="btn btn-primary btn-sm">
+                    Создать статью
+                </a>
+                <a href="{% url 'knowledge:articles_export_xlsx' %}" class="btn btn-secondary btn-sm">
+                    Экспорт в XLSX
+                </a>
+            </div>
         </div>
     {% else %}
         <h1 class="page-title">Мои запросы и обращения</h1>
@@ -104,6 +109,12 @@
                                             class="btn btn-secondary btn-sm"
                                         >
                                             Редактировать
+                                        </a>
+                                        <a
+                                            href="{% url 'knowledge:article_export_docx' article.slug %}"
+                                            class="btn btn-secondary btn-sm"
+                                        >
+                                            DOCX
                                         </a>
                                     </div>
                                 </td>

@@ -76,6 +76,12 @@
             <a href="{% url 'knowledge:article_list' %}" class="btn btn-secondary btn-sm">
                 Вернуться к каталогу
             </a>
+            <a
+                href="{% url 'knowledge:article_export_docx' article.slug %}"
+                class="btn btn-secondary btn-sm"
+            >
+                Скачать в DOCX
+            </a>
             {% if user.is_authenticated %}
                 <form
                     method="post"

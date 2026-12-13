@@ -4,11 +4,23 @@
 
 {% block content %}
 <section class="card">
-    <h1 class="page-title">Каталог базы знаний</h1>
-    <p class="section-lead">
-        Технические статьи, регламенты, инструкции по работе с PostgreSQL,
-        ETL-процессами и программными решениями компании.
-    </p>
+    <div class="article-card-header">
+        <div>
+            <h1 class="page-title">Каталог базы знаний</h1>
+            <p class="section-lead">
+                Технические статьи, регламенты, инструкции по работе с
+                PostgreSQL, ETL-процессами и программными решениями компании.
+            </p>
+        </div>
+        {% if user.is_authenticated and not user.is_client_role %}
+            <a
+                href="{% url 'knowledge:articles_export_xlsx' %}?q={{ selected_query|urlencode }}&category={{ selected_category|urlencode }}&industry={{ selected_industry|urlencode }}&tag={{ selected_tag|urlencode }}&access_level={{ selected_access|urlencode }}"
+                class="btn btn-secondary btn-sm"
+            >
+                Экспорт в XLSX
+            </a>
+        {% endif %}
+    </div>
 
     <form method="get" action="{% url 'knowledge:article_list' %}" class="filter-bar">
         <div class="filter-field filter-grow">

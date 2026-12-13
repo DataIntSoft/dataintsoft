@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from core.breadcrumbs import build_breadcrumbs
 from core.models import AuditLog, FeedbackMessage, Notification
-from knowledge.exporters import export_users_to_xlsx
+from knowledge.exporters import export_articles_to_xlsx, export_users_to_xlsx
 from knowledge.models import (
     Article,
     Attachment,
@@ -218,6 +218,31 @@ def articles_bulk_view(request):
         queryset.update(access_level=new_access, updated_at=now)
         action_label = f'Массовая смена доступа ({label})'
         msg = f'Уровень доступа «{label}» установлен для статей: {count}.'
+    elif bulk_action == 'export_xlsx':
+        articles_to_export = queryset.select_related(
+            'category',
+            'industry',
+            'product',
+            'author',
+        ).order_by('-updated_at', '-id')
+        buffer = export_articles_to_xlsx(articles_to_export)
+        AuditLog.record(
+            request=request,
+            action='Массовый экспорт статей в XLSX',
+            object_type='Article',
+            object_repr=f'Выбрано статей: {count}',
+        )
+        response = HttpResponse(
+            buffer.getvalue(),
+            content_type=(
+                'application/vnd.openxmlformats-officedocument.'
+                'spreadsheetml.sheet'
+            ),
+        )
+        response['Content-Disposition'] = (
+            'attachment; filename="dataintsoft_selected_articles.xlsx"'
+        )
+        return response
     else:
         messages.error(request, 'Выберите действие из списка.')
         return redirect('admin_panel:articles')

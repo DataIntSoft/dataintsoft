@@ -4,12 +4,24 @@
 
 {% block content %}
 <section class="card">
-    <h1 class="page-title">Реестр программных продуктов</h1>
-    <p class="section-lead">
-        Собственные программные решения ООО «Дата Интегрейшн Софтвер» и
-        внедряемое программное обеспечение партнёров для корпоративных
-        заказчиков.
-    </p>
+    <div class="article-card-header">
+        <div>
+            <h1 class="page-title">Реестр программных продуктов</h1>
+            <p class="section-lead">
+                Собственные программные решения ООО «Дата Интегрейшн Софтвер» и
+                внедряемое программное обеспечение партнёров для корпоративных
+                заказчиков.
+            </p>
+        </div>
+        {% if user.is_authenticated %}
+            <a
+                href="{% url 'knowledge:products_export_xlsx' %}?q={{ selected_query|urlencode }}&type={{ selected_type|urlencode }}&industry={{ selected_industry|urlencode }}&status={{ selected_status|urlencode }}"
+                class="btn btn-secondary btn-sm"
+            >
+                Экспорт в XLSX
+            </a>
+        {% endif %}
+    </div>
 
     <form method="get" action="{% url 'knowledge:product_list' %}" class="filter-bar">
         <div class="filter-field filter-grow">

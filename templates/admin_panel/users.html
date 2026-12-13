@@ -6,11 +6,18 @@
 <section class="card">
     {% include 'includes/admin_nav.html' %}
 
-    <h1 class="page-title">Управление пользователями и ролями</h1>
-    <p class="section-lead">
-        Поиск учётных записей, настройка ролей доступа, активация и массовая
-        отправка уведомлений выбранным пользователям.
-    </p>
+    <div class="article-card-header">
+        <div>
+            <h1 class="page-title">Управление пользователями и ролями</h1>
+            <p class="section-lead">
+                Поиск учётных записей, настройка ролей доступа, активация и
+                массовая отправка уведомлений выбранным пользователям.
+            </p>
+        </div>
+        <a href="{% url 'admin_panel:users_export_xlsx' %}" class="btn btn-secondary btn-sm">
+            Экспорт пользователей в XLSX
+        </a>
+    </div>
 
     <form method="get" action="{% url 'admin_panel:users' %}" class="filter-bar">
         <div class="filter-field filter-grow">
